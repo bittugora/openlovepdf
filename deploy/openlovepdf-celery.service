@@ -1,0 +1,23 @@
+[Unit]
+Description=OpenLovePDF Celery worker (cleanup tasks)
+After=network.target redis-server.service
+Requires=redis-server.service
+
+[Service]
+Type=simple
+User=openlovepdf
+Group=www-data
+WorkingDirectory=/var/www/openlovepdf
+EnvironmentFile=/var/www/openlovepdf/.env
+Environment=DJANGO_SETTINGS_MODULE=openlovepdf.production
+ExecStart=/var/www/openlovepdf/.venv/bin/celery -A celer worker --loglevel=INFO --concurrency=2
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/www/openlovepdf/media /var/www/openlovepdf/logs
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,21 @@
+[Unit]
+Description=OpenLovePDF Celery beat (scheduler)
+After=network.target redis-server.service openlovepdf-celery.service
+
+[Service]
+Type=simple
+User=openlovepdf
+Group=www-data
+WorkingDirectory=/var/www/openlovepdf
+EnvironmentFile=/var/www/openlovepdf/.env
+Environment=DJANGO_SETTINGS_MODULE=openlovepdf.production
+ExecStart=/var/www/openlovepdf/.venv/bin/celery -A celer beat --loglevel=INFO --scheduler django_celery_beat.schedulers:DatabaseScheduler
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
