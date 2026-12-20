@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ tool.label }} — Free Online Tool · OpenLovePDF{% endblock %}
+
+{% block content %}
+<section class="tf-tool">
+  <div class="container">
+    <header class="tf-tool__head">
+      <div class="tf-tool__icon" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35S3.2 16.1 1.6 10.9C.5 7.1 3 3.6 6.7 3.6c2.1 0 4 1.1 5.3 3 1.3-1.9 3.2-3 5.3-3 3.7 0 6.2 3.5 5.1 7.3C20.8 16.1 12 21.35 12 21.35z"/></svg>
+      </div>
+      <p class="eyebrow">Twin-flame tool · {{ tool.badge }}</p>
+      <h1>{{ tool.label }}</h1>
+      <p>{{ tool.description }}</p>
+    </header>
+
+    <div class="tf-tool__card modern-card">
+      <form method="post" enctype="multipart/form-data" id="fileeForm" action="{% url tool.url_name %}">
+        {% csrf_token %}
+
+        <label class="tf-tool__drop" id="dropZone" for="fileeInput">
+          <span class="tf-tool__drop-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          </span>
+          <strong>{% if tool.multiple %}Drop your files here, or click to browse{% else %}Drop your file here, or click to browse{% endif %}</strong>
+          <span>{% if tool.multiple %}Pick as many files as you like — they all go into one ZIP.{% else %}Accepted: {{ tool.accepts }}{% endif %}</span>
+          <input type="file" id="fileeInput" name="files" accept="{{ tool.accepts }}" {% if tool.multiple %}multiple{% endif %} required>
+        </label>
+
+        <div class="tf-tool__file" id="fileSummary">
+          <i aria-hidden="true"></i><span id="fileSummaryText"></span>
+        </div>
+
+        {% if tool.options %}
+          <div class="tf-tool__opts">
+            {% for opt in tool.options %}
+              <div class="tf-tool__opt">
+                <label for="opt_{{ opt.name }}">{{ opt.label }}</label>
+                {% if opt.kind == "select" %}
+                  <select class="form-select" id="opt_{{ opt.name }}" name="{{ opt.name }}">
+                    {% for value, label in opt.choices %}
+                      <option value="{{ value }}" {% if value == opt.default %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                {% else %}
+                  <input class="form-control" type="{{ opt.kind }}" id="opt_{{ opt.name }}" name="{{ opt.name }}"
+                         value="{{ opt.default }}"
+                         {% if opt.min is not None %}min="{{ opt.min }}"{% endif %}
+                         {% if opt.max is not None %}max="{{ opt.max }}"{% endif %}
+                         {% if opt.placeholder %}placeholder="{{ opt.placeholder }}"{% endif %}>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if error %}
+          <div class="tf-tool__error" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <div class="tf-tool__submit">
+          <button type="submit" class="btn btn-primary btn-lg" id="fileeSubmit">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:.4rem"><path d="M12 21.35S3.2 16.1 1.6 10.9C.5 7.1 3 3.6 6.7 3.6c2.1 0 4 1.1 5.3 3 1.3-1.9 3.2-3 5.3-3 3.7 0 6.2 3.5 5.1 7.3C20.8 16.1 12 21.35 12 21.35z"/></svg>
+            {{ tool.label }}
+          </button>
+        </div>
+        <p class="tf-tool__note">Files are processed in an isolated temporary folder and deleted automatically. Never used to train models.</p>
+      </form>
+    </div>
+
+    {% if related %}
+      <div class="tf-tool__related">
+        <h2>More twin-flame tools</h2>
+        <div class="tool-grid">
+          {% for item in related %}
+            <a class="tool-tile" href="{% url item.url_name %}">
+              <div class="tool-tile__top">
+                <span class="tool-tile__badge">{{ item.badge }}</span>
+              </div>
+              <p class="tool-tile__name">{{ item.label }}</p>
+              <p class="tool-tile__desc">{{ item.description }}</p>
+              <span class="tool-tile__cta">Open tool</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+(function () {
+  var input = document.getElementById('fileeInput');
+  var zone = document.getElementById('dropZone');
+  var summary = document.getElementById('fileSummary');
+  var summaryText = document.getElementById('fileSummaryText');
+  if (!input || !zone || !summary) return;
+
+  function render() {
+    var files = input.files;
+    if (!files || !files.length) {
+      summary.classList.remove('is-on');
+      return;
+    }
+    var names = [];
+    for (var i = 0; i < Math.min(files.length, 3); i++) names.push(files[i].name);
+    var label = names.join(', ');
+    if (files.length > 3) label += ' +' + (files.length - 3) + ' more';
+    summaryText.textContent = files.length === 1 ? files[0].name : files.length + ' files: ' + label;
+    summary.classList.add('is-on');
+  }
+
+  input.addEventListener('change', render);
+  ['dragenter', 'dragover'].forEach(function (evt) {
+    zone.addEventListener(evt, function (e) { e.preventDefault(); zone.classList.add('is-drag'); });
+  });
+  ['dragleave', 'drop'].forEach(function (evt) {
+    zone.addEventListener(evt, function (e) { e.preventDefault(); zone.classList.remove('is-drag'); });
+  });
+  zone.addEventListener('drop', function (e) {
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      input.files = e.dataTransfer.files;
+      render();
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -22,6 +22,8 @@ CATEGORIES = [
     ("edit", "Edit & sign", "Crop, annotate, number pages and fill forms"),
     ("security", "Security", "Protect, unlock and sanitise documents"),
     ("markdown", "Markdown & AI", "Turn anything into clean Markdown for LLMs"),
+    ("images", "Images", "Convert, compress and resize images, icons and vectors"),
+    ("data", "Data, archives & fonts", "JSON, YAML, TOML, XML, CSV, subtitles, archives and fonts"),
     ("utilities", "Utilities", "Everyday text helpers"),
 ]
 CATEGORY_LABELS = {slug: label for slug, label, _ in CATEGORIES}
@@ -116,6 +118,28 @@ TOOLS: list[Tool] = [
     Tool("lorem_ipsum_generator", "Lorem Ipsum", "utilities", "Generate placeholder paragraphs for mockups.", "lorem_ipsum_generator", "LOR", "—"),
     Tool("string_to_base64", "Text to Base64", "utilities", "Encode or decode base64 text instantly.", "string_to_base64", "B64", ".txt"),
 ]
+
+# ---------------------------------------------------------------------------
+# Filee-inspired tools (see tools/filee_tools.py). They share one view and one
+# template, and are appended here so the home page, navbar, all-tools page,
+# sitemap and search pick them up automatically.
+# ---------------------------------------------------------------------------
+from .filee_tools import FILEE_TOOLS as _FILEE_TOOLS  # noqa: E402
+
+for _ft in _FILEE_TOOLS:
+    TOOLS.append(
+        Tool(
+            slug=_ft.slug,
+            label=_ft.label,
+            category=_ft.category,
+            description=_ft.description,
+            template="filee_tool",
+            badge=_ft.badge,
+            accepts="" if _ft.multiple else _ft.accepts,
+            popular=_ft.popular,
+            keywords=_ft.keywords,
+        )
+    )
 
 TOOLS_BY_SLUG = {tool.slug: tool for tool in TOOLS}
 TOOLS_BY_TEMPLATE = {tool.template: tool for tool in TOOLS if tool.template}

@@ -1,0 +1,1 @@
+/Users/coder/Documents/github-swati/openlovepdf/frontend/astra-motion/target/wasm32-unknown-unknown/release/astra_motion.wasm: /Users/coder/Documents/github-swati/openlovepdf/frontend/astra-motion/src/lib.rs

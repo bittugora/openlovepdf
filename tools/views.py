@@ -6153,3 +6153,81 @@ def linearize_pdf_view(request):
 
 def linearize_pdf_include(request):
     return linearize_pdf_view(request)
+
+
+# ===========================================================================
+# Filee-inspired tools: one shared view for every entry in tools/filee_tools.py
+# ===========================================================================
+def filee_tool_view(request, slug: str):
+    """Single view for all Filee-derived tools (one template: filee_tool.html)."""
+    from pathlib import Path as _Path
+
+    from django.http import FileResponse
+    from django.utils.http import content_disposition_header
+
+    from .filee_ops import FileeError
+    from .filee_tools import FILEE_BY_SLUG, content_type_for
+
+    tool = FILEE_BY_SLUG.get(slug)
+    if tool is None:
+        raise Http404("Unknown tool.")
+
+    related = [t for t in FILEE_BY_SLUG.values() if t.category == tool.category and t.slug != tool.slug][:4]
+    if not related:
+        related = [t for t in FILEE_BY_SLUG.values() if t.slug != tool.slug][:4]
+
+    meta = Meta(
+        title=f"{tool.label} — free online tool",
+        description=tool.description,
+        keywords=list(tool.keywords) or [tool.label.lower(), "online", "free"],
+        og_title=f"{tool.label} — OpenLovePDF",
+        og_description=tool.description,
+    )
+    context = {
+        "meta": meta,
+        "tool": tool,
+        "related": related,
+        "error": "",
+    }
+
+    if request.method != "POST":
+        return render(request, "tools/filee_tool.html", context)
+
+    uploads = request.FILES.getlist("files") or request.FILES.getlist("file")
+    if not uploads:
+        context["error"] = "Choose a file to convert."
+        return render(request, "tools/filee_tool.html", context, status=400)
+
+    try:
+        files: list[tuple[str, bytes]] = []
+        total = 0
+        for upload in uploads[:50]:
+            data = upload.read(160 * 1024 * 1024 + 1)
+            if not data:
+                raise FileeError("The uploaded file is empty.")
+            total += len(data)
+            if total > 160 * 1024 * 1024:
+                raise FileeError("The upload is larger than the allowed limit.")
+            files.append((upload.name or "file", data))
+
+        opts = {key: request.POST.get(key, "") for key in request.POST.keys() if key != "csrfmiddlewaretoken"}
+        output, filename = tool.run(files, opts)
+        if not output:
+            raise FileeError("The converter did not produce a file.")
+        content_type = content_type_for(filename)
+        response = FileResponse(
+            BytesIO(output),
+            as_attachment=True,
+            filename=filename,
+            content_type=content_type,
+        )
+        response["Content-Length"] = str(len(output))
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
+    except FileeError as exc:
+        context["error"] = str(exc)
+        return render(request, "tools/filee_tool.html", context, status=400)
+    except Exception:
+        logger.exception("Filee tool %s failed", slug)
+        context["error"] = "Something went wrong while processing the file. It may be damaged or unsupported."
+        return render(request, "tools/filee_tool.html", context, status=500)

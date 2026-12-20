@@ -1,0 +1,437 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="Two people working together at a desk in a glass-walled office overlooking an island with sea, mountains, clouds, birds, plants and flowers, with OpenLovePDF open on a PC and a laptop">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b1a5e"/>
+      <stop offset="34%" stop-color="#6d3b8e"/>
+      <stop offset="62%" stop-color="#e0567f"/>
+      <stop offset="82%" stop-color="#ff9a6b"/>
+      <stop offset="100%" stop-color="#ffd58a"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff3c4" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#ffc46b" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ff8f6b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffb48a"/>
+      <stop offset="22%" stop-color="#e0708f"/>
+      <stop offset="55%" stop-color="#6d5bd0"/>
+      <stop offset="100%" stop-color="#2f2a7a"/>
+    </linearGradient>
+    <linearGradient id="mountainFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5b3f8f"/>
+      <stop offset="100%" stop-color="#3a2a6e"/>
+    </linearGradient>
+    <linearGradient id="mountainNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3f2f7a"/>
+      <stop offset="100%" stop-color="#241a52"/>
+    </linearGradient>
+    <linearGradient id="island" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2f6f5e"/>
+      <stop offset="100%" stop-color="#173a3a"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a1b4d"/>
+      <stop offset="100%" stop-color="#160e2e"/>
+    </linearGradient>
+    <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4a356f"/>
+      <stop offset="100%" stop-color="#2a1c47"/>
+    </linearGradient>
+    <linearGradient id="femHair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff8fab"/>
+      <stop offset="100%" stop-color="#c026d3"/>
+    </linearGradient>
+    <linearGradient id="femTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff6b95"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="mascHair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <linearGradient id="mascTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#4338ca"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b1436"/>
+      <stop offset="100%" stop-color="#2a1f55"/>
+    </linearGradient>
+    <linearGradient id="brandBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ff4d7d"/>
+      <stop offset="50%" stop-color="#c026d3"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff4d7d"/>
+      <stop offset="55%" stop-color="#c026d3"/>
+      <stop offset="100%" stop-color="#f6c453"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="windowClip">
+      <rect x="70" y="60" width="1060" height="560" rx="26"/>
+    </clipPath>
+    <clipPath id="pcClip">
+      <rect x="392" y="512" width="196" height="126" rx="8"/>
+    </clipPath>
+    <clipPath id="laptopClip">
+      <rect x="606" y="548" width="150" height="96" rx="6"/>
+    </clipPath>
+    <symbol id="heart" viewBox="0 0 24 24">
+      <path d="M12 21.35S3.2 16.1 1.6 10.9C.5 7.1 3 3.6 6.7 3.6c2.1 0 4 1.1 5.3 3 1.3-1.9 3.2-3 5.3-3 3.7 0 6.2 3.5 5.1 7.3C20.8 16.1 12 21.35 12 21.35z"/>
+    </symbol>
+    <symbol id="bird" viewBox="0 0 24 12">
+      <path d="M1 10c3-5 6-5 8-1 2-4 5-4 8 1" fill="none" stroke="#2a1a4a" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+
+  <!-- ================= OUTSIDE VIEW (clipped to the glass wall) ================= -->
+  <g clip-path="url(#windowClip)">
+    <rect x="70" y="60" width="1060" height="560" fill="url(#sky)"/>
+
+    <!-- sun glow -->
+    <circle cx="880" cy="330" r="210" fill="url(#sun)"/>
+    <circle cx="880" cy="330" r="46" fill="#fff1c2" opacity="0.95"/>
+
+    <!-- clouds -->
+    <g fill="#ffffff" opacity="0.55">
+      <ellipse cx="250" cy="190" rx="90" ry="24"/>
+      <ellipse cx="310" cy="172" rx="62" ry="22"/>
+      <ellipse cx="196" cy="176" rx="52" ry="18"/>
+      <ellipse cx="700" cy="150" rx="76" ry="20"/>
+      <ellipse cx="752" cy="136" rx="50" ry="17"/>
+      <ellipse cx="1010" cy="230" rx="70" ry="19"/>
+      <ellipse cx="1056" cy="216" rx="44" ry="15"/>
+    </g>
+    <g fill="#ffd9c2" opacity="0.45">
+      <ellipse cx="520" cy="250" rx="110" ry="16"/>
+      <ellipse cx="590" cy="238" rx="60" ry="14"/>
+    </g>
+
+    <!-- birds -->
+    <use href="#bird" x="330" y="150" width="34" height="17" opacity="0.85"/>
+    <use href="#bird" x="386" y="122" width="26" height="13" opacity="0.7"/>
+    <use href="#bird" x="742" y="196" width="30" height="15" opacity="0.8"/>
+    <use href="#bird" x="900" y="140" width="22" height="11" opacity="0.6"/>
+    <use href="#bird" x="170" y="260" width="24" height="12" opacity="0.55"/>
+
+    <!-- far mountains -->
+    <path d="M70 470 L190 330 L270 400 L360 300 L470 420 L560 350 L660 450 L760 360 L860 440 L980 330 L1090 430 L1130 400 L1130 520 L70 520 Z" fill="url(#mountainFar)" opacity="0.9"/>
+    <path d="M360 300 L392 338 L360 352 L330 336 Z" fill="#ffffff" opacity="0.35"/>
+    <path d="M980 330 L1008 362 L980 374 L952 360 Z" fill="#ffffff" opacity="0.3"/>
+    <!-- near mountains -->
+    <path d="M70 520 L150 420 L250 490 L340 430 L450 520 L560 470 L680 540 L800 470 L920 540 L1040 470 L1130 520 L1130 560 L70 560 Z" fill="url(#mountainNear)"/>
+
+    <!-- sea -->
+    <rect x="70" y="500" width="1060" height="140" fill="url(#sea)"/>
+    <!-- sun reflection on water -->
+    <g fill="#ffe6a8" opacity="0.5">
+      <rect x="850" y="516" width="60" height="5" rx="2.5"/>
+      <rect x="836" y="532" width="88" height="5" rx="2.5" opacity="0.8"/>
+      <rect x="820" y="550" width="120" height="5" rx="2.5" opacity="0.6"/>
+      <rect x="846" y="568" width="68" height="4" rx="2"/>
+      <rect x="830" y="586" width="100" height="4" rx="2" opacity="0.5"/>
+    </g>
+    <!-- waves -->
+    <g fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2" stroke-linecap="round">
+      <path d="M110 540 q18 -8 36 0 t36 0 t36 0"/>
+      <path d="M300 560 q18 -8 36 0 t36 0 t36 0"/>
+      <path d="M520 546 q18 -8 36 0 t36 0 t36 0"/>
+      <path d="M700 566 q18 -8 36 0 t36 0 t36 0"/>
+      <path d="M960 556 q18 -8 36 0 t36 0 t36 0"/>
+      <path d="M180 600 q18 -8 36 0 t36 0 t36 0"/>
+      <path d="M600 606 q18 -8 36 0 t36 0 t36 0"/>
+      <path d="M900 600 q18 -8 36 0 t36 0 t36 0"/>
+    </g>
+
+    <!-- island -->
+    <path d="M300 600 C360 540 470 520 560 528 C640 534 720 556 760 600 Z" fill="url(#island)"/>
+    <path d="M330 600 C390 560 470 548 540 554 C610 560 680 578 720 600 Z" fill="#3c8a6e" opacity="0.55"/>
+    <!-- palms on island -->
+    <g stroke="#12302e" stroke-width="5" stroke-linecap="round" fill="none">
+      <path d="M470 560 C474 530 476 512 480 494"/>
+      <path d="M480 494 C462 480 444 482 432 492"/>
+      <path d="M480 494 C500 478 520 482 532 494"/>
+      <path d="M480 494 C470 474 452 470 440 474"/>
+      <path d="M480 494 C494 470 512 468 524 472"/>
+      <path d="M480 494 C480 478 486 466 494 460"/>
+      <path d="M560 566 C562 544 566 530 570 518"/>
+      <path d="M570 518 C556 508 542 510 534 518"/>
+      <path d="M570 518 C586 506 600 510 610 520"/>
+      <path d="M570 518 C562 502 550 498 540 500"/>
+      <path d="M570 518 C582 500 596 498 606 502"/>
+    </g>
+    <!-- small beach hut -->
+    <g>
+      <rect x="612" y="556" width="34" height="22" fill="#e9c9a8"/>
+      <path d="M606 556 L629 538 L652 556 Z" fill="#b4557a"/>
+      <rect x="624" y="564" width="9" height="14" fill="#5b3a5e"/>
+    </g>
+
+    <!-- foreground foliage along the bottom of the glass -->
+    <g fill="#1f5a4c">
+      <path d="M70 620 C120 560 190 548 250 572 C300 590 330 612 350 620 Z"/>
+      <path d="M1040 620 C1000 566 940 552 890 574 C850 592 826 610 812 620 Z"/>
+    </g>
+    <g fill="#2f7a63" opacity="0.8">
+      <ellipse cx="150" cy="590" rx="46" ry="18"/>
+      <ellipse cx="230" cy="604" rx="40" ry="14"/>
+      <ellipse cx="960" cy="592" rx="44" ry="16"/>
+      <ellipse cx="880" cy="606" rx="36" ry="13"/>
+    </g>
+    <!-- flowers on the island edge -->
+    <g>
+      <circle cx="200" cy="580" r="6" fill="#ff6b95"/><circle cx="200" cy="580" r="2.5" fill="#ffe6a8"/>
+      <circle cx="236" cy="592" r="5" fill="#f6c453"/><circle cx="236" cy="592" r="2" fill="#fff"/>
+      <circle cx="962" cy="584" r="6" fill="#ff8fab"/><circle cx="962" cy="584" r="2.5" fill="#fff3c4"/>
+      <circle cx="926" cy="596" r="5" fill="#f6c453"/><circle cx="926" cy="596" r="2" fill="#fff"/>
+    </g>
+  </g>
+
+  <!-- ================= GLASS WALL FRAME ================= -->
+  <g fill="none">
+    <rect x="70" y="60" width="1060" height="560" rx="26" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3"/>
+    <!-- mullions -->
+    <rect x="404" y="60" width="10" height="560" fill="#ffffff" opacity="0.22"/>
+    <rect x="790" y="60" width="10" height="560" fill="#ffffff" opacity="0.22"/>
+    <rect x="70" y="330" width="1060" height="8" fill="#ffffff" opacity="0.16"/>
+    <!-- glass reflections -->
+    <path d="M120 620 L330 60 L400 60 L190 620 Z" fill="#ffffff" opacity="0.07"/>
+    <path d="M520 620 L730 60 L780 60 L570 620 Z" fill="#ffffff" opacity="0.05"/>
+  </g>
+  <!-- ceiling light strip -->
+  <rect x="70" y="60" width="1060" height="14" rx="7" fill="#ffd9a8" opacity="0.5"/>
+
+  <!-- ================= INTERIOR ================= -->
+  <!-- floor -->
+  <path d="M0 620 L1200 620 L1200 900 L0 900 Z" fill="url(#floor)"/>
+  <path d="M0 620 L1200 620 L1200 640 L0 640 Z" fill="#ffffff" opacity="0.05"/>
+  <!-- floor reflection of the window -->
+  <ellipse cx="600" cy="700" rx="470" ry="70" fill="#ff8fab" opacity="0.10" filter="url(#soft)"/>
+
+  <!-- hanging plants from ceiling -->
+  <g>
+    <path d="M150 74 L150 150" stroke="#2a1c47" stroke-width="3"/>
+    <path d="M118 150 h64 l-10 34 h-44 z" fill="#c026d3" opacity="0.85"/>
+    <g fill="#2f7a63">
+      <path d="M130 184 C118 214 120 244 132 268 C136 236 140 212 146 190 Z"/>
+      <path d="M160 184 C172 212 170 246 158 272 C154 240 152 214 146 190 Z"/>
+      <path d="M146 184 C142 208 144 232 150 252 C152 226 154 206 154 186 Z" fill="#3c8a6e"/>
+    </g>
+    <path d="M1050 74 L1050 140" stroke="#2a1c47" stroke-width="3"/>
+    <path d="M1020 140 h60 l-9 30 h-42 z" fill="#6366f1" opacity="0.85"/>
+    <g fill="#2f7a63">
+      <path d="M1032 170 C1020 198 1022 226 1034 248 C1038 220 1040 196 1046 176 Z"/>
+      <path d="M1062 170 C1074 196 1072 228 1060 252 C1056 222 1054 198 1048 176 Z"/>
+    </g>
+  </g>
+
+  <!-- desk -->
+  <g>
+    <rect x="250" y="640" width="700" height="26" rx="12" fill="url(#desk)"/>
+    <rect x="250" y="640" width="700" height="8" rx="4" fill="#ffffff" opacity="0.10"/>
+    <rect x="292" y="666" width="20" height="150" rx="8" fill="#22163c"/>
+    <rect x="888" y="666" width="20" height="150" rx="8" fill="#22163c"/>
+    <rect x="320" y="676" width="560" height="14" rx="7" fill="#2a1c47" opacity="0.7"/>
+  </g>
+
+  <!-- ===== PC monitor ===== -->
+  <g>
+    <rect x="382" y="502" width="216" height="146" rx="14" fill="#120c26"/>
+    <rect x="392" y="512" width="196" height="126" rx="8" fill="url(#screen)"/>
+    <g clip-path="url(#pcClip)">
+      <!-- browser chrome -->
+      <rect x="392" y="512" width="196" height="20" fill="#241a47"/>
+      <circle cx="404" cy="522" r="3" fill="#ff5f57"/>
+      <circle cx="414" cy="522" r="3" fill="#febc2e"/>
+      <circle cx="424" cy="522" r="3" fill="#28c840"/>
+      <rect x="436" y="516" width="140" height="12" rx="6" fill="#3a2c66"/>
+      <text x="444" y="525" font-family="Inter, Arial, sans-serif" font-size="7.5" fill="#ffb3c7">openlovepdf.com</text>
+      <!-- app header -->
+      <rect x="392" y="532" width="196" height="24" fill="url(#brandBar)"/>
+      <use href="#heart" x="400" y="537" width="14" height="14" fill="#ffffff"/>
+      <text x="420" y="548" font-family="Inter, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#ffffff">openlovepdf</text>
+      <!-- tool cards -->
+      <g fill="#3a2c66">
+        <rect x="400" y="564" width="54" height="30" rx="7"/>
+        <rect x="460" y="564" width="54" height="30" rx="7"/>
+        <rect x="520" y="564" width="60" height="30" rx="7"/>
+        <rect x="400" y="600" width="54" height="30" rx="7"/>
+        <rect x="460" y="600" width="54" height="30" rx="7"/>
+        <rect x="520" y="600" width="60" height="30" rx="7"/>
+      </g>
+      <g fill="#ff8fab">
+        <use href="#heart" x="418" y="571" width="12" height="12"/>
+        <use href="#heart" x="478" y="571" width="12" height="12" fill="#f6c453"/>
+        <use href="#heart" x="540" y="571" width="12" height="12" fill="#8b5cf6"/>
+        <use href="#heart" x="418" y="607" width="12" height="12" fill="#60a5fa"/>
+        <use href="#heart" x="478" y="607" width="12" height="12" fill="#ff8fab"/>
+        <use href="#heart" x="540" y="607" width="12" height="12" fill="#f6c453"/>
+      </g>
+      <g fill="#ffffff" opacity="0.55">
+        <rect x="410" y="584" width="34" height="4" rx="2"/>
+        <rect x="470" y="584" width="34" height="4" rx="2"/>
+        <rect x="532" y="584" width="36" height="4" rx="2"/>
+        <rect x="410" y="620" width="34" height="4" rx="2"/>
+        <rect x="470" y="620" width="34" height="4" rx="2"/>
+        <rect x="532" y="620" width="36" height="4" rx="2"/>
+      </g>
+    </g>
+    <rect x="470" y="648" width="40" height="14" rx="4" fill="#1b1436"/>
+    <rect x="440" y="660" width="100" height="8" rx="4" fill="#1b1436"/>
+  </g>
+
+  <!-- ===== Laptop ===== -->
+  <g>
+    <path d="M596 548 h170 l14 96 h-198 z" fill="#120c26"/>
+    <rect x="606" y="548" width="150" height="96" rx="6" fill="url(#screen)"/>
+    <g clip-path="url(#laptopClip)">
+      <rect x="606" y="548" width="150" height="16" fill="#241a47"/>
+      <circle cx="616" cy="556" r="2.4" fill="#ff5f57"/>
+      <circle cx="624" cy="556" r="2.4" fill="#febc2e"/>
+      <circle cx="632" cy="556" r="2.4" fill="#28c840"/>
+      <rect x="642" y="551" width="104" height="10" rx="5" fill="#3a2c66"/>
+      <text x="648" y="559" font-family="Inter, Arial, sans-serif" font-size="6.5" fill="#ffb3c7">openlovepdf.com</text>
+      <rect x="606" y="564" width="150" height="20" fill="url(#brandBar)"/>
+      <use href="#heart" x="612" y="568" width="12" height="12" fill="#ffffff"/>
+      <text x="628" y="578" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="700" fill="#ffffff">openlovepdf</text>
+      <g fill="#3a2c66">
+        <rect x="612" y="590" width="42" height="22" rx="6"/>
+        <rect x="660" y="590" width="42" height="22" rx="6"/>
+        <rect x="708" y="590" width="40" height="22" rx="6"/>
+        <rect x="612" y="616" width="42" height="22" rx="6"/>
+        <rect x="660" y="616" width="42" height="22" rx="6"/>
+        <rect x="708" y="616" width="40" height="22" rx="6"/>
+      </g>
+      <g>
+        <use href="#heart" x="625" y="595" width="10" height="10" fill="#ff8fab"/>
+        <use href="#heart" x="673" y="595" width="10" height="10" fill="#f6c453"/>
+        <use href="#heart" x="720" y="595" width="10" height="10" fill="#8b5cf6"/>
+        <use href="#heart" x="625" y="621" width="10" height="10" fill="#60a5fa"/>
+        <use href="#heart" x="673" y="621" width="10" height="10" fill="#ff8fab"/>
+        <use href="#heart" x="720" y="621" width="10" height="10" fill="#f6c453"/>
+      </g>
+    </g>
+    <path d="M582 644 h198 l22 20 h-242 z" fill="#2a1c47"/>
+    <path d="M600 650 h162 l10 8 h-182 z" fill="#3a2c66" opacity="0.8"/>
+  </g>
+
+  <!-- ===== Divine Feminine (left) ===== -->
+  <g>
+    <!-- chair -->
+    <path d="M300 690 C292 630 300 592 318 580 L352 580 C366 600 370 646 366 690 Z" fill="#3a1f4d"/>
+    <rect x="290" y="690" width="86" height="16" rx="8" fill="#2a1638"/>
+    <rect x="326" y="706" width="14" height="86" rx="6" fill="#2a1638"/>
+    <path d="M300 792 h70" stroke="#2a1638" stroke-width="12" stroke-linecap="round"/>
+    <!-- hair back -->
+    <path d="M330 430 C300 470 292 540 300 600 C310 640 344 646 362 620 C372 560 372 480 360 440 Z" fill="url(#femHair)"/>
+    <!-- torso -->
+    <path d="M322 560 C330 520 360 508 388 516 C410 522 420 548 420 580 L420 640 L330 640 Z" fill="url(#femTop)"/>
+    <!-- arm reaching to keyboard -->
+    <path d="M392 548 C420 556 446 580 470 606" stroke="#f2b8a2" stroke-width="18" stroke-linecap="round" fill="none"/>
+    <circle cx="474" cy="610" r="11" fill="#f2b8a2"/>
+    <!-- neck + head -->
+    <rect x="352" y="492" width="22" height="30" rx="10" fill="#f2b8a2"/>
+    <circle cx="364" cy="462" r="34" fill="#f7c9b4"/>
+    <!-- hair front -->
+    <path d="M330 456 C334 420 372 406 398 424 C412 434 414 458 408 474 C398 452 380 444 362 448 C350 450 340 458 334 470 Z" fill="url(#femHair)"/>
+    <path d="M330 456 C326 490 330 520 340 540 C336 508 338 482 344 462 Z" fill="url(#femHair)"/>
+    <!-- face -->
+    <circle cx="356" cy="464" r="3.2" fill="#2a1a3a"/>
+    <circle cx="380" cy="464" r="3.2" fill="#2a1a3a"/>
+    <path d="M360 482 q8 6 16 0" stroke="#c026d3" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <circle cx="346" cy="476" r="5" fill="#ff8fab" opacity="0.55"/>
+    <circle cx="390" cy="476" r="5" fill="#ff8fab" opacity="0.55"/>
+    <!-- heart earring -->
+    <use href="#heart" x="330" y="474" width="12" height="12" fill="#f6c453"/>
+  </g>
+
+  <!-- ===== Divine Masculine (right) ===== -->
+  <g>
+    <!-- chair -->
+    <path d="M900 690 C908 630 900 590 882 578 L846 578 C832 600 828 646 832 690 Z" fill="#1c2a5e"/>
+    <rect x="824" y="690" width="86" height="16" rx="8" fill="#14204a"/>
+    <rect x="860" y="706" width="14" height="86" rx="6" fill="#14204a"/>
+    <path d="M830 792 h70" stroke="#14204a" stroke-width="12" stroke-linecap="round"/>
+    <!-- torso -->
+    <path d="M878 560 C870 520 840 508 812 516 C790 522 780 548 780 580 L780 640 L870 640 Z" fill="url(#mascTop)"/>
+    <!-- arm reaching to keyboard -->
+    <path d="M808 548 C780 556 754 580 730 606" stroke="#c98d6b" stroke-width="19" stroke-linecap="round" fill="none"/>
+    <circle cx="726" cy="610" r="11.5" fill="#c98d6b"/>
+    <!-- neck + head -->
+    <rect x="826" y="492" width="22" height="30" rx="10" fill="#c98d6b"/>
+    <circle cx="836" cy="462" r="34" fill="#d99e78"/>
+    <!-- hair -->
+    <path d="M802 452 C806 414 846 402 872 422 C884 432 886 456 880 470 C870 448 852 440 834 444 C822 446 812 452 806 464 Z" fill="url(#mascHair)"/>
+    <!-- face -->
+    <circle cx="824" cy="464" r="3.2" fill="#1a1033"/>
+    <circle cx="848" cy="464" r="3.2" fill="#1a1033"/>
+    <path d="M828 482 q8 6 16 0" stroke="#312e81" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <!-- subtle beard -->
+    <path d="M812 476 C818 500 854 500 860 476 C852 492 820 492 812 476 Z" fill="#1e293b" opacity="0.55"/>
+    <!-- heart pin on lapel -->
+    <use href="#heart" x="800" y="548" width="14" height="14" fill="#f6c453"/>
+  </g>
+
+  <!-- ===== Desk props: plant, flowers, mug, papers ===== -->
+  <!-- potted plant left of desk -->
+  <g>
+    <path d="M262 640 h44 l-7 44 h-30 z" fill="#c026d3" opacity="0.85"/>
+    <g fill="#2f7a63">
+      <path d="M284 640 C270 610 262 590 262 566 C278 584 288 608 292 636 Z"/>
+      <path d="M284 640 C298 610 306 590 306 566 C290 584 280 608 276 636 Z" fill="#3c8a6e"/>
+      <path d="M284 640 C280 612 282 586 290 562 C292 590 292 614 290 640 Z" fill="#1f5a4c"/>
+    </g>
+    <circle cx="264" cy="562" r="7" fill="#ff6b95"/><circle cx="264" cy="562" r="2.6" fill="#ffe6a8"/>
+    <circle cx="304" cy="560" r="6" fill="#f6c453"/><circle cx="304" cy="560" r="2.2" fill="#fff"/>
+  </g>
+  <!-- flowers in a vase right of desk -->
+  <g>
+    <path d="M930 640 h40 l-6 40 h-28 z" fill="#6366f1" opacity="0.85"/>
+    <g stroke="#2f7a63" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M950 640 C946 610 940 590 934 574"/>
+      <path d="M950 640 C952 608 958 588 966 572"/>
+      <path d="M950 640 C950 612 950 592 950 576"/>
+    </g>
+    <circle cx="932" cy="570" r="8" fill="#ff6b95"/><circle cx="932" cy="570" r="3" fill="#ffe6a8"/>
+    <circle cx="968" cy="568" r="8" fill="#ff8fab"/><circle cx="968" cy="568" r="3" fill="#fff3c4"/>
+    <circle cx="950" cy="572" r="8" fill="#f6c453"/><circle cx="950" cy="572" r="3" fill="#fff"/>
+    <path d="M940 600 q10 -10 20 0" stroke="#2f7a63" stroke-width="3" fill="none"/>
+  </g>
+  <!-- mug -->
+  <g>
+    <rect x="556" y="612" width="26" height="28" rx="6" fill="#ff4d7d"/>
+    <path d="M582 620 q12 0 12 8 q0 8 -12 8" stroke="#ff4d7d" stroke-width="4" fill="none"/>
+    <use href="#heart" x="563" y="621" width="12" height="12" fill="#ffffff"/>
+  </g>
+  <!-- papers -->
+  <g>
+    <rect x="700" y="630" width="70" height="10" rx="3" fill="#e9d8ff" opacity="0.85"/>
+    <rect x="706" y="624" width="70" height="10" rx="3" fill="#ffffff" opacity="0.7"/>
+  </g>
+
+  <!-- ===== Floating twin-flame hearts ===== -->
+  <g filter="url(#glow)">
+    <use href="#heart" x="560" y="430" width="26" height="26" fill="url(#flame)" opacity="0.95"/>
+    <use href="#heart" x="620" y="380" width="18" height="18" fill="#ff8fab" opacity="0.85"/>
+    <use href="#heart" x="520" y="360" width="14" height="14" fill="#f6c453" opacity="0.8"/>
+    <use href="#heart" x="660" y="450" width="12" height="12" fill="#8b5cf6" opacity="0.8"/>
+  </g>
+  <!-- twin flame arc connecting the two -->
+  <path d="M470 470 C520 400 660 400 720 470" fill="none" stroke="url(#flame)" stroke-width="3" stroke-linecap="round" opacity="0.55" stroke-dasharray="6 10"/>
+
+  <!-- vignette -->
+  <rect x="0" y="0" width="1200" height="900" fill="none"/>
+</svg>

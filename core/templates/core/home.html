@@ -1,44 +1,44 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}OpenLovePDF — Free Online PDF Tools to Merge, Split, Compress & Convert{% endblock %}
+{% block title %}OpenLovePDF — Free Online PDF & File Tools to Merge, Split, Compress & Convert{% endblock %}
 
 {% block content %}
-<section class="hero">
+<section class="tf-hero" aria-labelledby="hero-heading">
   <div class="container">
-    <div class="hero__inner">
-      <div>
-        <p class="eyebrow">{{ tool_count }} tools · No install · Files never trained on</p>
-        <h1>Every PDF tool.<br><span class="gradient-text">One open place.</span></h1>
-        <p class="hero__lead">
+    <div class="tf-hero__grid">
+      <div class="tf-hero__copy">
+        <p class="tf-eyebrow"><span class="tf-eyebrow__heart" aria-hidden="true"></span>{{ tool_count }} tools · Twin-flame love for every file</p>
+        <h1 id="hero-heading">Two flames.<br><span class="tf-grad">One open place.</span><br><em>Every file, loved.</em></h1>
+        <p class="tf-hero__lead">
           Merge, split, compress, scan and convert PDFs to Word, Excel,
-          PowerPoint, JPG or Markdown and also reverse conversion— right in your browser. Start with one
-          short ad per conversion, or subscribe from $0.25/month for 25 tool uses every day.
+          PowerPoint, JPG or Markdown — and now images, e-books, data, fonts,
+          archives and more. Every tool runs in your browser with the same
+          privacy-first promise: files are deleted automatically and never
+          used to train models.
         </p>
-        <div class="hero__actions">
+        <div class="tf-hero__actions">
           <a class="btn btn-primary btn-lg" href="{% url 'tools:merge_pdf' %}">Merge PDFs free</a>
-          <a class="btn btn-ghost btn-lg" href="{% url 'core:tools_index' %}">Browse all tools</a>
+          <a class="btn btn-ghost btn-lg" href="{% url 'core:tools_index' %}">Browse all {{ tool_count }} tools</a>
         </div>
-        <div class="hero__trust">
-          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg> Files deleted automatically</span>
-          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg> No watermarks</span>
-          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg> No account required to start</span>
+        <div class="tf-hero__trust">
+          <span><i aria-hidden="true"></i> Files deleted automatically</span>
+          <span><i aria-hidden="true"></i> No watermarks</span>
+          <span><i aria-hidden="true"></i> No account required to start</span>
         </div>
       </div>
 
-      <div class="hero__panel" aria-label="Popular tools">
-        <p class="hero__panel-title">Most used right now</p>
-        <div class="tool-grid" style="grid-template-columns: 1fr 1fr;">
-          {% for tool in popular_tools|slice:":4" %}
-            <a class="tool-tile" href="{% url tool.url_name %}">
-              <div class="tool-tile__top">
-                <span class="tool-tile__badge tool-tile__badge--{{ tool.category }} tool-tile__badge--pop">{{ tool.badge }}</span>
-              </div>
-              <p class="tool-tile__name">{{ tool.label }}</p>
-              <p class="tool-tile__desc">{{ tool.description|truncatechars:62 }}</p>
-            </a>
-          {% endfor %}
+      <div class="tf-scene" aria-label="Two people working together in a glass-walled office overlooking an island">
+        <span class="tf-scene__float tf-scene__float--a" aria-hidden="true"></span>
+        <span class="tf-scene__float tf-scene__float--b" aria-hidden="true"></span>
+        <span class="tf-scene__float tf-scene__float--c" aria-hidden="true"></span>
+        <div class="tf-scene__frame">
+          <img src="{% static 'img/brand/twinflame-hero.svg' %}" width="1200" height="900"
+               alt="A woman and a man working side by side at a desk in a glass-walled office. Outside the glass: an island with sea, mountains, clouds, birds, plants and flowers. The PC and laptop both show the OpenLovePDF app in a browser."
+               loading="eager" decoding="async">
+          <span class="tf-scene__glare" aria-hidden="true"></span>
         </div>
+        <div class="tf-scene__badge"><i aria-hidden="true"></i> Twin-flame workspace · {{ tool_count }} tools</div>
       </div>
     </div>
   </div>
@@ -47,6 +47,7 @@
 <section class="container py-4" aria-labelledby="popular-heading">
   <div class="section-head">
     <div>
+      <p class="eyebrow">Most loved</p>
       <h2 id="popular-heading">Start with a popular tool</h2>
       <p>One click, no sign-up. The free path is one short ad per conversion.</p>
     </div>
@@ -61,15 +62,54 @@
         </div>
         <p class="tool-tile__name">{{ tool.label }}</p>
         <p class="tool-tile__desc">{{ tool.description }}</p>
-        <span class="tool-tile__cta">Open tool →</span>
+        <span class="tool-tile__cta">Open tool</span>
       </a>
     {% endfor %}
+  </div>
+</section>
+
+<section class="container py-4" aria-labelledby="twin-heading">
+  <div class="tf-twin" data-tf-parallax="0.04">
+    <div class="tf-twin__head">
+      <p class="eyebrow">The twin-flame promise</p>
+      <h2 id="twin-heading">Two energies, one seamless workspace</h2>
+      <p>Divine feminine: warmth, care, and a tool for every need. Divine masculine: structure, speed, and privacy by design. Together they are the twin flame behind every conversion.</p>
+    </div>
+    <div class="tf-twin__grid">
+      <article class="tf-twin__card tf-twin__card--fem">
+        <div class="tf-twin__emblem" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.5 1.1 4.5 2.7"/><path d="M12 21s7-4.35 9.5-8.5C23.5 9 21.5 5.5 18 5.5c-2 0-3.5 1.1-4.5 2.7"/><path d="M12 8.2V3"/><path d="M9.5 5.5 12 3l2.5 2.5"/></svg>
+        </div>
+        <h3>Divine Feminine</h3>
+        <p>Warmth in every interaction. Gentle, intuitive tools that meet you where you are and make document work feel effortless.</p>
+        <ul>
+          <li>Heart-shaped icons and buttons across the app</li>
+          <li>Soft twin-flame gradients and glow</li>
+          <li>Tools for every file: PDF, images, e-books, data</li>
+        </ul>
+        <span class="tf-twin__flame" aria-hidden="true"></span>
+      </article>
+      <article class="tf-twin__card">
+        <div class="tf-twin__emblem" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <h3>Divine Masculine</h3>
+        <p>Structure you can trust. Fast, private processing with hardened validation and automatic cleanup — strength behind the beauty.</p>
+        <ul>
+          <li>Files deleted automatically, never trained on</li>
+          <li>Validated uploads and isolated processing</li>
+          <li>Works on desktop, tablet and phone</li>
+        </ul>
+        <span class="tf-twin__flame" aria-hidden="true"></span>
+      </article>
+    </div>
   </div>
 </section>
 
 <section class="container py-5" aria-labelledby="categories-heading">
   <div class="section-head">
     <div>
+      <p class="eyebrow">Every file, one flame</p>
       <h2 id="categories-heading">Everything you need for documents</h2>
       <p>Grouped so you can find the right converter in seconds.</p>
     </div>
@@ -86,6 +126,7 @@
             </div>
             <p class="tool-tile__name">{{ tool.label }}</p>
             <p class="tool-tile__desc">{{ tool.description }}</p>
+            <span class="tool-tile__cta">Open tool</span>
           </a>
         {% endfor %}
         {% if items|length > 6 %}
@@ -93,7 +134,7 @@
             <div class="tool-tile__top"><span class="tool-tile__badge tool-tile__badge--utilities">+{{ items|length|add:"-6" }}</span></div>
             <p class="tool-tile__name">More {{ label|lower }}</p>
             <p class="tool-tile__desc">See every tool in this category.</p>
-            <span class="tool-tile__cta">Browse →</span>
+            <span class="tool-tile__cta">Browse</span>
           </a>
         {% endif %}
       </div>
@@ -142,7 +183,6 @@
               <span class="account-stat__label">75 uses / day · 1 months</span>
             </div>
           </div>
-
           <div class="col-6">
             <div class="account-stat__item" style="text-align:left;padding:1rem;">
               <span class="account-stat__value">$1</span>
@@ -164,8 +204,9 @@
 <section class="container pb-5" aria-labelledby="trust-heading">
   <div class="section-head">
     <div>
-      <h2 id="trust-heading">Built for trust</h2>
-      <p>Security and privacy are features, not fine print.</p>
+      <p class="eyebrow">Built for trust</p>
+      <h2 id="trust-heading">Security and privacy are features, not fine print</h2>
+      <p>Two flames, one promise: your files are safe here.</p>
     </div>
   </div>
   <div class="pricing-note">

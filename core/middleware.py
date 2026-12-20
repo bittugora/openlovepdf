@@ -48,6 +48,8 @@ EXTENSION_FAMILIES = {
     ".tiff": {"tiff"},
     ".webp": {"webp"},
     ".heic": {"heic"},
+    ".avif": {"avif"},
+    ".ico": {"ico"},
     ".svg": {"svg", "xml", "text"},
     ".html": {"html", "text"},
     ".htm": {"html", "text"},
@@ -58,6 +60,22 @@ EXTENSION_FAMILIES = {
     ".txt": {"text"},
     ".epub": {"zip"},
     ".zip": {"zip"},
+    ".tar": {"tar"},
+    ".gz": {"gzip"},
+    ".tgz": {"gzip"},
+    ".bz2": {"bzip2"},
+    ".xz": {"xz"},
+    ".yaml": {"text"},
+    ".yml": {"text"},
+    ".toml": {"text"},
+    ".tsv": {"text"},
+    ".srt": {"text"},
+    ".vtt": {"text"},
+    ".ass": {"text"},
+    ".ttf": {"font"},
+    ".otf": {"font"},
+    ".woff": {"font"},
+    ".woff2": {"font"},
     ".mp3": {"audio"},
     ".wav": {"audio"},
     ".ogg": {"audio"},
@@ -82,6 +100,13 @@ _SIGNATURES = {
     "tiff": (b"II*\x00", b"MM\x00*"),
     "webp": (b"RIFF",),
     "heic": (),
+    "avif": (),
+    "ico": (b"\x00\x00\x01\x00",),
+    "tar": (),
+    "gzip": (b"\x1f\x8b",),
+    "bzip2": (b"BZh",),
+    "xz": (b"\xfd7zXZ\x00",),
+    "font": (),
     "html": (b"<!doctype", b"<html", b"<head", b"<body", b"<div", b"<?xml"),
     "svg": (b"<svg", b"<?xml"),
     "xml": (b"<?xml",),
@@ -341,9 +366,25 @@ class UploadGuardMiddleware:
                     problem = self._check_pdf_pages(upload) if family == "pdf" else None
                     return problem
 
-        # HEIC/MP4-family detection needs a box type check at offset 4.
-        if "heic" in expected or "audio" in expected:
+        # HEIC/AVIF/MP4-family detection needs a box type check at offset 4.
+        if "heic" in expected or "avif" in expected or "audio" in expected:
             if len(head) >= 12 and head[4:8] in {b"ftyp", b"moov", b"mdat"}:
+                return None
+
+        # Fonts: TrueType, OpenType, WOFF and WOFF2 each have a 4-byte magic.
+        if "font" in expected:
+            if head[:4] in {b"\x00\x01\x00\x00", b"true", b"ttcf", b"OTTO", b"wOFF", b"wOF2"}:
+                return None
+
+        # TAR archives carry "ustar" at offset 257 rather than a leading magic.
+        if "tar" in expected:
+            try:
+                upload.seek(257)
+                marker = upload.read(5)
+                upload.seek(0)
+            except Exception:
+                marker = b""
+            if marker == b"ustar":
                 return None
 
         return "This file does not match its extension. Please upload a valid file."
