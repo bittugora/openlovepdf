@@ -109,6 +109,45 @@ catch { Write-Host "[MISSING] Poppler not found" -ForegroundColor Red }
 ### 5. HTML to PDF
 python -m playwright install --with-deps chromium
 
+---
+
+### 6. Calibre (`ebook-convert`) — ebook converters
+
+Required for the 39 ebook tools (`azw`, `azw3`, `azw4`, `cbc`, `cbr`, `cbz`,
+`chm`, `epub`, `fb2`, `htm`, `htmlz`, `lit`, `lrf`, `mobi`, `pdb`, `pml`, `prc`,
+`rb`, `snb`, `tcr`, `txtz` ↔ PDF).
+
+**Linux (Ubuntu/Debian) — production server:**
+```bash
+# Official installer, installs to /opt/calibre (newest release, no desktop deps)
+sudo -v && wget -nv -O- https://download.calibre-ebook.com/linux-installer.sh | sudo sh /dev/stdin
+
+# or the distro package (older, pulls in Qt/GTK desktop packages)
+# sudo apt install -y calibre
+
+# verify
+/opt/calibre/ebook-convert --version
+```
+
+**macOS (local development):** install the app, or point `CALIBRE_EBOOK_CONVERT`
+at a binary. The repo's `vendor/calibre/calibre.app` is local-only and
+`.gitignore`d.
+
+```bash
+brew install --cask calibre
+# or: export CALIBRE_EBOOK_CONVERT=/Applications/calibre.app/Contents/MacOS/ebook-convert
+```
+
+**Windows:** install from https://calibre-ebook.com/download_windows and set
+`CALIBRE_EBOOK_CONVERT` to `ebook-convert.exe`.
+
+The converter runs headless (`QT_QPA_PLATFORM=offscreen`, per-run
+`CALIBRE_CONFIG_DIRECTORY`), so no X display is required on the server.
+
+| Tool | Used by | If missing |
+| --- | --- | --- |
+| `ebook-convert` (Calibre) | All ebook converters (`tools/ebook_ops.py`) | Native fallbacks cover `pdf → cbc, cbr, cbz, chm, htm` and `cbc / cbr / cbz / epub / htm / txtz → pdf`; the rest return a clear "ebook converter is not installed on this server" error |
+
 ## GNU GET TEXT
 sudo apt update && sudo apt install gettext
 python manage.py makemessages -l af -l ar -l az -l bg -l be -l bn -l br -l bs -l ca -l cs -l cy -l da -l de -l el -l en -l en_GB -l eo -l es -l es_AR -l es_MX -l es_NI -l es_VE -l et -l eu -l fa -l fi -l fr -l fy_NL -l ga -l gl -l he -l hi -l hr -l hu -l ia -l id -l is -l it -l ja -l ka -l kk -l km -l kn -l ko -l lb -l lt -l lv -l mk -l ml -l mn -l nb -l ne -l nl -l nn -l pa -l pl -l pt -l pt_BR -l ro -l ru -l sk -l sl -l sq -l sr -l sr_LAtn -l sv -l sw -l ta -l te -l th -l tr -l tt -l udm -l uk -l ur -l vi -l zh_CN -l zh_TW
@@ -123,6 +162,8 @@ python manage.py compilemessages -l af -l ar -l az -l bg -l be -l bn -l br -l bs
 ```bash
 # Debian / Ubuntu
 sudo apt install -y qpdf poppler-utils tesseract-ocr redis-server libreoffice ghostscript
+# Ebook converters (Calibre) — official installer, installs to /opt/calibre
+sudo -v && wget -nv -O- https://download.calibre-ebook.com/linux-installer.sh | sudo sh /dev/stdin
 
 # Playwright Chromium for HTML → PDF
 python -m playwright install chromium
@@ -138,6 +179,7 @@ sudo apt install -y ocrmypdf
 | `qpdf` (or bundled pikepdf) | Repair, sanitize, linearize | The pikepdf wheel already includes qpdf; CLI is optional |
 | `tesseract` | Image → Markdown / OCR | OCR tools report that OCR is unavailable |
 | `poppler-utils` | PDF → image fallbacks | Use the built-in PyMuPDF renderer instead |
+| `ebook-convert` (Calibre) | Ebook converters (`tools/ebook_ops.py`) | Native fallbacks cover `pdf → cbc, cbr, cbz, chm, htm` and `cbc / cbr / cbz / epub / htm / txtz → pdf`; others return a clear error |
 | Redis | Celery cleanup, shared cache/quotas | Falls back to local-memory cache (single worker only) |
 
 ### Environment variables

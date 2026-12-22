@@ -11,5 +11,8 @@ urlpatterns = [
     path("contact-us/", views.contactus, name="contact_us"),
     path("terms-and-condition/", views.termscondition, name="terms_and_condition"),
     path("privacy-policy/", views.privacypolicy, name="privacy_policy"),
+    path("cookie-policy/", views.cookiepolicy, name="cookie_policy"),
+    path("file-handling/", views.filehandling, name="file_handling"),
     path("healthz/", views.health, name="health"),
+    path("search/", views.tool_search, name="tool_search"),
 ]

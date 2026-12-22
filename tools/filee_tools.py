@@ -41,6 +41,8 @@ class FileeTool:
     multiple: bool = False
     popular: bool = False
     keywords: tuple[str, ...] = field(default_factory=tuple)
+    text_input: bool = False   # the tool takes typed text instead of a file
+    two_files: bool = False    # the tool needs two uploaded files
 
     @property
     def url_name(self) -> str:
@@ -210,6 +212,34 @@ def run_font_convert(files, opts):
     name, data = _one(files)
     target = _opt(opts, "target", "woff2")
     return ops.font_convert(data, target), f"{ops._safe_name(name).rsplit('.', 1)[0]}.{target}"
+
+
+def run_heic_convert(files, opts):
+    name, data = _one(files)
+    target = _opt(opts, "target", "jpg")
+    quality = _int_opt(opts, "quality", 90)
+    out, ext = ops.convert_image(data, target, quality)
+    return out, f"{ops._safe_name(name).rsplit('.', 1)[0]}.{ext}"
+
+
+def run_heic_to_pdf(files, opts):
+    name, data = _one(files)
+    out, _ext = ops.convert_image(data, "jpg", 92)
+    import io as _io
+
+    from PIL import Image as _Image
+
+    img = _Image.open(_io.BytesIO(out)).convert("RGB")
+    buf = _io.BytesIO()
+    img.save(buf, format="PDF", resolution=150.0)
+    return buf.getvalue(), f"{ops._safe_name(name).rsplit('.', 1)[0]}.pdf"
+
+
+def run_image_to_heic(files, opts):
+    name, data = _one(files)
+    quality = _int_opt(opts, "quality", 80)
+    out, _ext = ops.convert_image(data, "heic", quality)
+    return out, f"{ops._safe_name(name).rsplit('.', 1)[0]}.heic"
 
 
 # --------------------------------------------------------------------------- registry
@@ -386,6 +416,31 @@ FILEE_TOOLS: tuple[FileeTool, ...] = (
         "FNT", ".ttf,.otf,.woff,.woff2", run_font_convert,
         options=(Option("target", "Convert to", "select", (("woff2", "WOFF2"), ("woff", "WOFF"), ("ttf", "TTF"), ("otf", "OTF")), "woff2"),),
         keywords=("ttf to woff2", "woff to ttf", "font converter"),
+    ),
+    # ------------------------------------------------------------------ HEIC
+    FileeTool(
+        "heic_convert", "heic-to-image", "HEIC to Image", "images",
+        "Convert iPhone HEIC/HEIF photos to JPG, PNG, WebP, AVIF, GIF, BMP or TIFF.",
+        "HEI", ".heic,.heif", run_heic_convert,
+        options=(
+            Option("target", "Convert to", "select", (("jpg", "JPG"), ("png", "PNG"), ("webp", "WebP"), ("avif", "AVIF"), ("gif", "GIF"), ("bmp", "BMP"), ("tiff", "TIFF")), "jpg"),
+            Option("quality", "Quality (1–100)", "number", default="90", min=1, max=100),
+        ),
+        popular=True,
+        keywords=("heic to jpg", "heic to png", "heif converter", "iphone photo converter"),
+    ),
+    FileeTool(
+        "heic_to_pdf", "heic-to-pdf", "HEIC to PDF", "to-pdf",
+        "Turn an iPhone HEIC/HEIF photo into a one-page PDF.",
+        "HEI", ".heic,.heif", run_heic_to_pdf,
+        keywords=("heic to pdf", "heif to pdf", "iphone photo to pdf"),
+    ),
+    FileeTool(
+        "image_to_heic", "image-to-heic", "Image to HEIC", "images",
+        "Convert JPG, PNG, WebP or AVIF images to HEIC/HEIF for smaller iPhone-friendly files.",
+        "HEI", ".jpg,.jpeg,.png,.webp,.avif,.bmp,.tiff", run_image_to_heic,
+        options=(Option("quality", "Quality (1–100)", "number", default="80", min=1, max=100),),
+        keywords=("jpg to heic", "png to heic", "image to heif"),
     ),
 )
 

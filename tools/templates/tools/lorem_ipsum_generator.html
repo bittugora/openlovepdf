@@ -2,19 +2,17 @@
 {% load i18n %}
 {% load static %}
 {% load blog_tags %}
+{% load tool_icons %}
 
 {% block title %}{% trans 'lorem_title' %} — Lorem Ipsum Generator{% endblock %}
 
 {% block content %}
 <div class="container py-5 mt-5">
-    <div class="text-center mb-5">
-        <h1 class="display-4 fw-bold text-gradient">{% trans 'lorem_title' %}</h1>
-        <p class="lead text-secondary">{% trans 'lorem_subtitle' %}</p>
-    </div>
+    {% tool_hero "lorem_ipsum_generator" %}
 
     <div class="row justify-content-center">
         <div class="col-lg-8">
-            <div class="modern-card">
+            <div class="ax-tool__card modern-card">
                 <form method="post">
                     {% csrf_token %}
                     <div class="mb-4">

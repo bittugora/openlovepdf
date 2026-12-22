@@ -2,25 +2,23 @@
 {% load i18n %}
 {% load static %}
 {% load blog_tags %}
+{% load tool_icons %}
 
 {% block title %}{% trans 'PDF' %} {% trans 'To' %} {% trans 'EXCEL' %}{% endblock %}
 
 {% block content %}
 <div class="container py-5 mt-5">
-  <div class="text-center mb-5">
-    <h1 class="display-4 fw-bold text-gradient">{% trans 'PDF' %} {% trans 'To' %} {% trans 'EXCEL' %}</h1>
-    <p class="lead text-secondary">Convert selectable PDF tables into a clean XLSX workbook.</p>
-  </div>
+  {% tool_hero "pdf_to_excel" %}
 
   <div class="row justify-content-center">
     <div class="col-lg-8">
-      <div class="modern-card">
+      <div class="ax-tool__card modern-card">
         <form method="post" enctype="multipart/form-data" id="pdfToExcelForm" novalidate>
           {% csrf_token %}
-          <label for="pdf_file" class="upload-box mb-4 d-block text-center" id="uploadZone">
-            <span class="upload-icon" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-            </span>
+          <label for="pdf_file" class="upload-box mb-4 d-block text-center ax-tool__drop" id="uploadZone">
+            <span class="ax-tool__drop-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                        </span>
             <span class="d-block h3 mt-3">Upload a PDF with tables</span>
             <span class="d-block text-secondary">PDF only · Up to {{ max_upload_mb|default:25 }} MB</span>
             <input class="visually-hidden" type="file" name="pdf_file" id="pdf_file" accept="application/pdf,.pdf" required>

@@ -2,33 +2,34 @@
 {% load i18n %}
 {% load static %}
 {% load blog_tags %}
+{% load tool_icons %}
 
 {% block title %}{{ tool.label|default:"PDF tool" }} — OpenLovePDF{% endblock %}
 
 {% block content %}
 <div class="container py-5 mt-3">
-  <div class="text-center mb-4">
-    <span class="tool-tile__badge tool-tile__badge--optimize mx-auto" style="display:inline-grid">{{ tool.badge|default:"PDF" }}</span>
-    <h1 class="display-6 fw-bold mt-3">{{ tool.label|default:"PDF utility" }}</h1>
-    <p class="lead text-secondary">{{ tool.description|default:"Process a PDF safely in your browser." }}</p>
-  </div>
+  {% if tool_slug %}{% tool_hero tool_slug %}{% else %}
+  <header class="ax-tool__head">
+    <div class="ax-tool__icon" aria-hidden="true">{% tool_icon "" "optimize" %}</div>
+    <p class="ax-section__eyebrow" style="justify-content:center">{{ tool.badge|default:"PDF" }} · free online tool</p>
+    <h1>{{ tool.label|default:"PDF utility" }}</h1>
+    <p>{{ tool.description|default:"Process a PDF safely in your browser." }}</p>
+  </header>
+  {% endif %}
 
   <div class="row justify-content-center">
     <div class="col-lg-8">
-      <div class="modern-card">
+      <div class="ax-tool__card modern-card">
         {% if error %}
           <div class="alert alert-danger" role="alert">{{ error }}</div>
         {% endif %}
 
         <form method="post" enctype="multipart/form-data" novalidate>
           {% csrf_token %}
-          <label class="upload-box d-block" id="uploadBox">
-            <span class="upload-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" fill="none"
-                   stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>
-              </svg>
-            </span>
+          <label class="upload-box d-block ax-tool__drop" id="uploadBox">
+            <span class="ax-tool__drop-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                        </span>
             <span class="d-block h5 mt-3 mb-1" id="uploadTitle">Upload your PDF</span>
             <span class="text-secondary d-block">Drag &amp; drop a PDF here, or click to browse</span>
             <input type="file" class="form-control mt-3" name="pdf_file" accept="application/pdf,.pdf" required>

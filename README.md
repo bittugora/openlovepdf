@@ -57,6 +57,9 @@ by JavaScript, so deleting the client script does not create free conversions.
   - Ghostscript (`gs`)
   - Tesseract (image OCR)
   - Playwright Chromium (`python -m playwright install chromium`) for HTML → PDF
+  - Calibre (`ebook-convert`) for the ebook converters — on Ubuntu install with
+    `sudo -v && wget -nv -O- https://download.calibre-ebook.com/linux-installer.sh | sudo sh /dev/stdin`
+    (lands in `/opt/calibre`); see `DEPLOYMENT.md` §2 for the full step
 - Redis (recommended for Celery cleanup and shared cache)
 
 See `INSTALL_DEPENDENCIES.md` for platform-specific installation.

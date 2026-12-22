@@ -9,6 +9,7 @@ from django.contrib import messages
 from django.core.mail import send_mail
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from meta.views import Meta
 
@@ -36,6 +37,13 @@ def home(request):
         "Word, Excel, PowerPoint, JPG and Markdown — free to start, one short ad per conversion "
         "or an affordable plan from $0.25 per month.",
     )
+    try:
+        from monetization.services import plans as active_plans
+
+        plan_list = list(active_plans())
+    except Exception:
+        plan_list = []
+    cheapest = next((p for p in plan_list if p.price_cents), None)
     context = {
         "meta": meta,
         "popular_tools": POPULAR_TOOLS,
@@ -43,6 +51,8 @@ def home(request):
         "tool_count": len(TOOLS),
         "page_title": "OpenLovePDF",
         "hide_page_hero": True,
+        "plans": plan_list,
+        "cheapest": cheapest,
     }
     return render(request, "core/home.html", context)
 
@@ -131,6 +141,26 @@ def privacypolicy(request):
     )
 
 
+def cookiepolicy(request):
+    meta = _meta(
+        "Cookie Policy — OpenLovePDF",
+        "What cookies OpenLovePDF uses, why, and how you control them.",
+    )
+    return render(
+        request, "core/cookie_policy.html", {"meta": meta, "page_title": "Cookie Policy"}
+    )
+
+
+def filehandling(request):
+    meta = _meta(
+        "File Handling — OpenLovePDF",
+        "Exactly what happens to a file you use with OpenLovePDF: where it goes, how long it lives, and how it is deleted.",
+    )
+    return render(
+        request, "core/file_handling.html", {"meta": meta, "page_title": "File Handling"}
+    )
+
+
 def offline(request):
     return render(request, "offline.html")
 
@@ -145,3 +175,43 @@ def handler500(request):
 
 def health(request):
     return HttpResponse("ok", content_type="text/plain")
+
+
+def tool_search(request):
+    """JSON search over the tool catalogue for the navbar search box."""
+    from django.http import JsonResponse
+
+    q = (request.GET.get("q") or "").strip().lower()
+    if not q:
+        return JsonResponse({"ok": True, "results": []})
+    terms = [t for t in q.split() if t]
+    scored = []
+    for tool in TOOLS:
+        hay = " ".join(
+            [tool.label, tool.description, tool.category, tool.badge, tool.slug, " ".join(tool.keywords)]
+        ).lower()
+        score = 0
+        if q in tool.label.lower():
+            score += 10
+        if q in tool.slug.replace("_", " "):
+            score += 6
+        for term in terms:
+            if term in tool.label.lower():
+                score += 5
+            if term in hay:
+                score += 2
+        if score:
+            scored.append((score, tool))
+    scored.sort(key=lambda item: (-item[0], item[1].label))
+    results = [
+        {
+            "slug": t.slug,
+            "label": t.label,
+            "description": t.description,
+            "category": t.category,
+            "badge": t.badge,
+            "url": reverse(t.url_name),
+        }
+        for _, t in scored[:12]
+    ]
+    return JsonResponse({"ok": True, "results": results})

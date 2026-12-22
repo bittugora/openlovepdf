@@ -125,8 +125,11 @@ TOOLS: list[Tool] = [
 # sitemap and search pick them up automatically.
 # ---------------------------------------------------------------------------
 from .filee_tools import FILEE_TOOLS as _FILEE_TOOLS  # noqa: E402
+from .pro_tools import PRO_TOOLS as _PRO_TOOLS  # noqa: E402
+from .client_tools import CLIENT_TOOLS as _CLIENT_TOOLS  # noqa: E402
+from .ebook_tools import EBOOK_TOOLS as _EBOOK_TOOLS  # noqa: E402
 
-for _ft in _FILEE_TOOLS:
+for _ft in (*_FILEE_TOOLS, *_PRO_TOOLS, *_CLIENT_TOOLS, *_EBOOK_TOOLS):
     TOOLS.append(
         Tool(
             slug=_ft.slug,
@@ -135,7 +138,7 @@ for _ft in _FILEE_TOOLS:
             description=_ft.description,
             template="filee_tool",
             badge=_ft.badge,
-            accepts="" if _ft.multiple else _ft.accepts,
+            accepts="" if (_ft.multiple or _ft.text_input) else _ft.accepts,
             popular=_ft.popular,
             keywords=_ft.keywords,
         )

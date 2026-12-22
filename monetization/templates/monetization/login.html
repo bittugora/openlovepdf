@@ -37,7 +37,7 @@
         New here? <a href="{% url 'monetization:signup' %}?next={{ next|urlencode }}">Create an account</a>
       </p>
       <ul class="auth-benefits">
-        <li>Plans from $0.25/month — 30 tool uses every day</li>
+        <li>{% if cheapest %}Plans from {{ cheapest.price_display }}/{{ cheapest.period_label }} — {{ cheapest.daily_file_limit }} tool uses every day{% endif %}</li>
         <li>Or use the free path: one short ad per conversion</li>
         <li>Files deleted automatically</li>
       </ul>

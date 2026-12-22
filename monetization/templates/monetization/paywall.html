@@ -11,7 +11,7 @@
       <h1>Unlock this conversion</h1>
       <p class="muted">
         One short ad unlocks this entire tool run — even if it contains several
-        files. Prefer no ads? A plan starts at $0.25/month.
+        files. Prefer no ads?{% if cheapest %} A plan starts at {{ cheapest.price_display }}/{{ cheapest.period_label }}.{% endif %}
       </p>
 
       <div class="paywall-options mt-4">
@@ -27,8 +27,8 @@
 
         <section class="paywall-option paywall-option--plan">
           <span class="paywall-option__badge">Option 2</span>
-          <h3>Subscribe from $0.25/month</h3>
-          <p>30 uses/day for $0.25 · 60 for $0.50 · 90 for $0.75 · 100/day for $1 for 3 months.</p>
+          <h3>Subscribe{% if cheapest %} from {{ cheapest.price_display }}/{{ cheapest.period_label }}{% endif %}</h3>
+          <p>{% for plan in plans %}{% if plan.price_cents %}{{ plan.daily_file_limit }} uses/day for {{ plan.price_display }}{% if not forloop.last %} · {% endif %}{% endif %}{% endfor %}. Yearly billing available.</p>
           <a class="btn btn-ghost btn-block" href="{% url 'monetization:pricing' %}">Compare plans</a>
         </section>
       </div>

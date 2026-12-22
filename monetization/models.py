@@ -61,7 +61,10 @@ class Plan(models.Model):
     )
     annual_price_cents = models.PositiveIntegerField(
         default=0,
-        help_text=_("Deprecated: retained for older rows. Not shown in the UI."),
+        help_text=_(
+            "Yearly price in US cents (0 = no yearly option). Shown as the "
+            "yearly billing option next to the monthly price."
+        ),
     )
     daily_file_limit = models.PositiveIntegerField(
         default=0,
@@ -103,6 +106,32 @@ class Plan(models.Model):
     @property
     def annual_price_display(self) -> str:
         return money(self.annual_price_cents)
+
+    @property
+    def has_annual(self) -> bool:
+        """True when this plan offers a yearly billing option."""
+        return bool(self.annual_price_cents) and self.billing_months == 1
+
+    @property
+    def annual_price_amount(self) -> str:
+        return f"{(self.annual_price_cents or 0) / 100:.2f}"
+
+    @property
+    def annual_monthly_equivalent(self) -> str:
+        """Yearly price divided by 12, shown as a per-month comparison."""
+        if not self.annual_price_cents:
+            return ""
+        return money(round(self.annual_price_cents / 12))
+
+    @property
+    def annual_saving_percent(self) -> int:
+        """How much cheaper the yearly option is versus 12 monthly payments."""
+        if not self.annual_price_cents or not self.price_cents:
+            return 0
+        full = self.price_cents * 12
+        if full <= 0:
+            return 0
+        return max(0, round((1 - self.annual_price_cents / full) * 100))
 
     @property
     def monthly_uses(self) -> int:
@@ -502,3 +531,71 @@ class ConversionLog(models.Model):
 
     def __str__(self) -> str:
         return f"{self.created_at:%Y-%m-%d %H:%M} {self.tool} {self.source}"
+
+
+class SignupOTP(models.Model):
+    """One-time 8-digit code that verifies an email address at signup.
+
+    Codes are stored hashed, expire after ``OTP_TTL_MINUTES`` and are consumed
+    on first successful verification. A resend is rate-limited by the view.
+    """
+
+    email = models.EmailField(db_index=True)
+    code_hash = models.CharField(max_length=64)
+    password_hash = models.CharField(max_length=128)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    is_used = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ("-created_at",)
+        verbose_name = _("signup OTP")
+        verbose_name_plural = _("signup OTPs")
+
+    def __str__(self) -> str:
+        return f"{self.email} {'used' if self.is_used else 'pending'}"
+
+    @property
+    def is_expired(self) -> bool:
+        return timezone.now() > self.expires_at
+
+
+class ToolFeedback(models.Model):
+    """A registered user's report about one tool.
+
+    Each user may keep at most ``FEEDBACK_MAX_ACTIVE_PER_TOOL`` open reports per
+    tool (enforced in the view). Reports are read by staff in the admin.
+    """
+
+    class Status(models.TextChoices):
+        OPEN = "open", _("Open")
+        IN_REVIEW = "in_review", _("In review")
+        RESOLVED = "resolved", _("Resolved")
+        CLOSED = "closed", _("Closed")
+
+    class Kind(models.TextChoices):
+        BUG = "bug", _("Something is broken")
+        CONVERSION = "conversion", _("Wrong or poor conversion")
+        IDEA = "idea", _("Feature idea")
+        OTHER = "other", _("Other")
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="tool_feedback"
+    )
+    tool_slug = models.CharField(max_length=80, db_index=True)
+    kind = models.CharField(max_length=12, choices=Kind.choices, default=Kind.BUG)
+    message = models.TextField(max_length=2000)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN)
+    admin_note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        verbose_name = _("tool feedback")
+        verbose_name_plural = _("tool feedback")
+        indexes = [models.Index(fields=["tool_slug", "status"])]
+
+    def __str__(self) -> str:
+        return f"{self.user} → {self.tool_slug} ({self.status})"

@@ -235,6 +235,23 @@ a:hover { color: var(--brand-rose); }
 .lang-code { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; }
 .lang-menu { max-height: 60vh; }
 .lang-menu form { margin: 0; }
+.lang-flag {
+  width: 20px;
+  height: 15px;
+  flex: none;
+  border-radius: 2px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.14);
+  vertical-align: -2px;
+}
+.lang-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  text-align: left;
+}
+.lang-item__name { flex: 1; min-width: 0; }
 
 .account-menu .account-button {
   display: inline-flex;

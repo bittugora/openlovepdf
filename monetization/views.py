@@ -14,7 +14,7 @@ from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db.models import Sum
-from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
+from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -87,9 +87,10 @@ def pricing(request):
         "meta": None,
         "page_title": "Plans & pricing",
         "page_description": (
-            "OpenLovePDF plans start at $0.25 per month for 25 tool uses per day. "
-            "One ad unlocks one full conversion for free. Paid plans remove ads "
-            "and include 30–100 uses per day, with a $1 three-month pass."
+            "OpenLovePDF plans start at "
+            + (f"{cheapest.price_display} per {cheapest.period_label} for {cheapest.daily_file_limit} tool uses per day. " if cheapest else "")
+            + "One ad unlocks one full conversion for free. Paid plans remove ads, "
+            "include a daily allowance and offer monthly or yearly billing."
         ),
     }
     return render(request, "monetization/pricing.html", context)
@@ -102,24 +103,31 @@ def checkout(request, code: str):
         messages.info(request, "The ad-supported access is free. Start a conversion to watch an ad.")
         return redirect("monetization:pricing")
 
+    billing = "yearly" if (request.GET.get("billing") or "").lower() in ("yearly", "annual", "year") else "monthly"
+    if billing == "yearly" and not plan.has_annual:
+        billing = "monthly"
+    amount = plan.annual_price_cents if billing == "yearly" else plan.price_cents
+    months = 12 if billing == "yearly" else plan.billing_months
+
     if not services.payments_enabled():
         # Manual mode: record a pending payment and tell the customer what to do.
         Payment.objects.create(
             user=request.user,
             plan=plan,
             provider="manual",
-            amount_cents=plan.price_cents,
-            billing_period=f"{plan.billing_months}m",
+            amount_cents=amount,
+            billing_period="yearly" if billing == "yearly" else f"{months}m",
             status=Payment.Status.CREATED,
         )
         return render(
             request,
             "monetization/checkout_manual.html",
-            {"plan": plan, "entitlement": services.entitlement_for(request)},
+            {"plan": plan, "billing": billing, "amount_cents": amount, "months": months,
+             "entitlement": services.entitlement_for(request)},
         )
 
     try:
-        url = services.create_checkout_session(request, plan)
+        url = services.create_checkout_session(request, plan, billing=billing)
     except services.PaymentError as exc:
         messages.error(request, str(exc))
         return redirect("monetization:pricing")
@@ -367,21 +375,106 @@ def billing_portal(request):
 def signup(request):
     if request.user.is_authenticated:
         return redirect("monetization:account")
+
+    from django.core.mail import send_mail
+
+    from .forms import OTPForm
+
+    next_url = _safe_next(request)
+
+    # Step 2: the visitor has the 8-digit code from their email.
+    if request.method == "POST" and request.POST.get("step") == "verify":
+        pending = request.session.get("signup_pending") or {}
+        email = pending.get("email", "")
+        otp_form = OTPForm(request.POST)
+        if not email:
+            messages.error(request, "Your signup session expired. Please start again.")
+            return redirect("monetization:signup")
+        if otp_form.is_valid():
+            code = otp_form.cleaned_data["code"]
+            if services.verify_signup_otp(email, code) is not None:
+                from django.contrib.auth import get_user_model
+
+                User = get_user_model()
+                user = User.objects.filter(username__iexact=email).first()
+                if user is None:
+                    user = User(username=email, email=email)
+                    user.set_password(pending.get("password", ""))
+                    user.save()
+                free_plan = Plan.objects.filter(code="free", is_active=True).first()
+                if free_plan is not None:
+                    services.activate_subscription(
+                        user, free_plan, provider=Subscription.Provider.MANUAL
+                    )
+                request.session.pop("signup_pending", None)
+                auth_login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+                messages.success(request, "Email verified. Welcome to OpenLovePDF.")
+                if next_url != "/account/":
+                    return redirect(next_url)
+                return redirect("monetization:pricing")
+            otp_form.add_error("code", "That code is wrong or has expired. Check your email or resend a new code.")
+        return render(
+            request,
+            "monetization/signup_otp.html",
+            {"form": otp_form, "email": email, "next": next_url},
+        )
+
+    # Step 1: email + password → send the 8-digit code.
     form = SignupForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        user = form.save()
-        free_plan = Plan.objects.filter(code="free", is_active=True).first()
-        if free_plan is not None:
-            services.activate_subscription(
-                user, free_plan, provider=Subscription.Provider.MANUAL
+        email = form.cleaned_data["email"]
+        password = form.cleaned_data["password1"]
+        code = services.generate_signup_otp(email)
+        request.session["signup_pending"] = {"email": email, "password": password}
+        try:
+            send_mail(
+                subject="Your OpenLovePDF verification code",
+                message=(
+                    f"Your OpenLovePDF verification code is: {code}\n\n"
+                    f"It expires in {services.OTP_TTL_MINUTES} minutes. "
+                    "If you did not create an account, ignore this email."
+                ),
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[email],
+                fail_silently=True,
             )
-        auth_login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-        messages.success(request, "Welcome to OpenLovePDF. Your account is ready.")
-        next_url = _safe_next(request)
-        if next_url != "/account/":
-            return redirect(next_url)
-        return redirect("monetization:pricing")
-    return render(request, "monetization/signup.html", {"form": form, "next": _safe_next(request)})
+        except Exception:
+            logger.exception("Could not send signup OTP email")
+        messages.info(request, f"We sent an 8-digit code to {email}. Enter it below to finish.")
+        return render(
+            request,
+            "monetization/signup_otp.html",
+            {"form": OTPForm(), "email": email, "next": next_url},
+        )
+    return render(request, "monetization/signup.html", {"form": form, "next": next_url})
+
+
+@require_POST
+def resend_otp(request):
+    """Send a fresh 8-digit code for the pending signup."""
+    from django.core.mail import send_mail
+
+    pending = request.session.get("signup_pending") or {}
+    email = pending.get("email", "")
+    if not email:
+        messages.error(request, "Your signup session expired. Please start again.")
+        return redirect("monetization:signup")
+    code = services.generate_signup_otp(email)
+    try:
+        send_mail(
+            subject="Your OpenLovePDF verification code",
+            message=(
+                f"Your new OpenLovePDF verification code is: {code}\n\n"
+                f"It expires in {services.OTP_TTL_MINUTES} minutes."
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[email],
+            fail_silently=True,
+        )
+    except Exception:
+        logger.exception("Could not resend signup OTP email")
+    messages.info(request, f"A new code was sent to {email}.")
+    return redirect("monetization:signup")
 
 
 def login_view(request):
@@ -423,3 +516,80 @@ def login_view(request):
 def logout_view(request):
     auth_logout(request)
     return redirect("/")
+
+
+# ---------------------------------------------------------------------------
+# Tool feedback (registered users only, max 3 active reports per tool)
+# ---------------------------------------------------------------------------
+
+FEEDBACK_MAX_ACTIVE_PER_TOOL = 3
+
+
+@login_required
+@require_POST
+def tool_feedback(request, tool_slug: str):
+    """Save a registered user's report about one tool.
+
+    Each user may have at most ``FEEDBACK_MAX_ACTIVE_PER_TOOL`` open reports
+    for the same tool. The response is JSON for fetch() callers and a redirect
+    back to the tool for a plain form post.
+    """
+    from django.http import JsonResponse
+
+    from tools.catalog import TOOLS_BY_SLUG
+
+    from .forms import FeedbackForm
+    from .models import ToolFeedback
+
+    wants_json = (
+        request.headers.get("x-requested-with") == "XMLHttpRequest"
+        or "application/json" in request.headers.get("Accept", "")
+        or request.POST.get("is_ajax") == "1"
+    )
+    tool = TOOLS_BY_SLUG.get(tool_slug)
+    if tool is None:
+        if wants_json:
+            return JsonResponse({"ok": False, "error": "Unknown tool."}, status=404)
+        raise Http404("Unknown tool.")
+
+    form = FeedbackForm(request.POST)
+    if not form.is_valid():
+        errors = {k: list(v) for k, v in form.errors.items()}
+        if wants_json:
+            return JsonResponse({"ok": False, "errors": errors}, status=400)
+        messages.error(request, "Please describe the issue in a few words.")
+        return redirect(f"{reverse(tool.url_name)}#feedback")
+
+    active = ToolFeedback.objects.filter(
+        user=request.user,
+        tool_slug=tool_slug,
+        status__in=[ToolFeedback.Status.OPEN, ToolFeedback.Status.IN_REVIEW],
+    ).count()
+    if active >= FEEDBACK_MAX_ACTIVE_PER_TOOL:
+        msg = (
+            f"You already have {FEEDBACK_MAX_ACTIVE_PER_TOOL} open reports for this tool. "
+            "We will review them — please wait for an update before sending more."
+        )
+        if wants_json:
+            return JsonResponse({"ok": False, "error": msg, "limit": FEEDBACK_MAX_ACTIVE_PER_TOOL}, status=429)
+        messages.error(request, msg)
+        return redirect(f"{reverse(tool.url_name)}#feedback")
+
+    report = ToolFeedback.objects.create(
+        user=request.user,
+        tool_slug=tool_slug,
+        kind=form.cleaned_data["kind"],
+        message=form.cleaned_data["message"].strip(),
+    )
+    if wants_json:
+        return JsonResponse(
+            {
+                "ok": True,
+                "id": report.pk,
+                "active": active + 1,
+                "limit": FEEDBACK_MAX_ACTIVE_PER_TOOL,
+                "message": "Thanks — your report is in the queue for the next update.",
+            }
+        )
+    messages.success(request, "Thanks — your report is in the queue for the next update.")
+    return redirect(f"{reverse(tool.url_name)}#feedback")

@@ -20,6 +20,8 @@ urlpatterns = [
     path("account/cancel/", views.cancel_subscription, name="cancel_subscription"),
     path("account/billing/", views.billing_portal, name="billing_portal"),
     path("signup/", views.signup, name="signup"),
+    path("signup/resend/", views.resend_otp, name="resend_otp"),
+    path("feedback/<slug:tool_slug>/", views.tool_feedback, name="tool_feedback"),
     path("login/", views.login_view, name="login"),
     path("logout/", views.logout_view, name="logout"),
     path(

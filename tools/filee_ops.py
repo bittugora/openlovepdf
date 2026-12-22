@@ -122,12 +122,25 @@ IMAGE_FORMATS = {
     "gif": "GIF",
     "tif": "TIFF",
     "tiff": "TIFF",
+    "heic": "HEIF",
+    "heif": "HEIF",
 }
+
+
+def _register_heif() -> None:
+    """Make Pillow able to read HEIC/HEIF (iPhone photos) when pillow-heif is installed."""
+    try:
+        import pillow_heif  # type: ignore
+
+        pillow_heif.register_heif_opener()
+    except Exception:
+        pass
 
 
 def _open_image(data: bytes):
     from PIL import Image, UnidentifiedImageError
 
+    _register_heif()
     try:
         img = Image.open(io.BytesIO(data))
         img.load()

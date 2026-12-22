@@ -1,0 +1,66 @@
+{% load static %}
+{% if user.is_authenticated and tool_slug %}
+<section class="ax-feedback" id="feedback" aria-labelledby="feedback-title">
+  <div class="ax-feedback__head">
+    <p class="ax-section__eyebrow">Help us improve this tool</p>
+    <h2 id="feedback-title">Found an issue with this tool?</h2>
+    <p>Tell us what went wrong and we will look at it for a future update. You can keep up to 3 open reports per tool.</p>
+  </div>
+  <form class="ax-feedback__form" id="feedbackForm" method="post"
+        action="{% url 'monetization:tool_feedback' tool_slug %}">
+    {% csrf_token %}
+    <div class="ax-feedback__row">
+      <label for="feedbackKind">What is this about?</label>
+      <select class="form-select" id="feedbackKind" name="kind">
+        <option value="bug">Something is broken</option>
+        <option value="conversion">Wrong or poor conversion</option>
+        <option value="idea">Feature idea</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div class="ax-feedback__row">
+      <label for="feedbackMessage">Describe the issue</label>
+      <textarea class="form-control" id="feedbackMessage" name="message" rows="4" maxlength="2000"
+                placeholder="What happened? What did you expect instead?" required></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary" id="feedbackSubmit">Send feedback</button>
+    <p class="ax-feedback__status" id="feedbackStatus" role="status" aria-live="polite"></p>
+  </form>
+</section>
+<script>
+(function () {
+  var form = document.getElementById('feedbackForm');
+  if (!form) return;
+  var status = document.getElementById('feedbackStatus');
+  var btn = document.getElementById('feedbackSubmit');
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    status.textContent = '';
+    status.className = 'ax-feedback__status';
+    btn.disabled = true;
+    try {
+      var res = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+        credentials: 'same-origin'
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (res.ok && data.ok) {
+        status.textContent = data.message || 'Thanks — your report is in the queue.';
+        status.classList.add('is-ok');
+        form.reset();
+      } else {
+        status.textContent = data.error || (data.errors && data.errors.message && data.errors.message[0]) || 'Could not send feedback.';
+        status.classList.add('is-error');
+      }
+    } catch (err) {
+      status.textContent = 'Network error. Please try again.';
+      status.classList.add('is-error');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+{% endif %}

@@ -20,7 +20,15 @@
         "priceCurrency": "USD",
         "url": "{{ request.scheme }}://{{ request.get_host }}{% url 'monetization:pricing' %}",
         "availability": "https://schema.org/InStock"
-      }{% if not forloop.last %},{% endif %}
+      }{% if plan.has_annual %},
+      {
+        "@type": "Offer",
+        "name": "{{ plan.name|escapejs }} (yearly)",
+        "price": "{{ plan.annual_price_amount }}",
+        "priceCurrency": "USD",
+        "url": "{{ request.scheme }}://{{ request.get_host }}{% url 'monetization:pricing' %}",
+        "availability": "https://schema.org/InStock"
+      }{% endif %}{% if not forloop.last %},{% endif %}
       {% endif %}{% endfor %}
     ]
   }
@@ -66,6 +74,16 @@
             </span>
           </div>
 
+          {% if plan.has_annual %}
+            <div class="plan-card__annual">
+              <span class="plan-card__annual-label">or yearly</span>
+              <strong>{{ plan.annual_price_display }}</strong>
+              <span class="plan-card__annual-meta">
+                {{ plan.annual_monthly_equivalent }}/mo{% if plan.annual_saving_percent %} · save {{ plan.annual_saving_percent }}%{% endif %}
+              </span>
+            </div>
+          {% endif %}
+
           <span class="plan-card__rate">
             {% if plan.daily_file_limit %}{{ plan.daily_file_limit }} tool uses every day{% else %}1 ad per conversion{% endif %}
           </span>
@@ -96,14 +114,26 @@
                  href="{% url 'monetization:checkout' plan.code %}">
                 Select plan
               </a>
+              {% if plan.has_annual %}
+                <a class="btn btn-ghost btn-block mt-2"
+                   href="{% url 'monetization:checkout' plan.code %}?billing=yearly">
+                  Pay yearly · {{ plan.annual_price_display }}
+                </a>
+              {% endif %}
             {% else %}
               <a class="btn btn-primary btn-block"
                  href="{% url 'monetization:signup' %}?next={% url 'monetization:checkout' plan.code %}">
                 Subscribe
               </a>
+              {% if plan.has_annual %}
+                <a class="btn btn-ghost btn-block mt-2"
+                   href="{% url 'monetization:signup' %}?next={% url 'monetization:checkout' plan.code %}%3Fbilling%3Dyearly">
+                  Pay yearly · {{ plan.annual_price_display }}
+                </a>
+              {% endif %}
             {% endif %}
             <p class="plan-card__fine">
-              {% if plan.billing_months == 3 %}One payment of {{ plan.price_display }} covers 3 months{% else %}Cancel anytime{% endif %}
+              {% if plan.billing_months == 3 %}One payment of {{ plan.price_display }} covers 3 months{% elif plan.has_annual %}Monthly or yearly — cancel anytime{% else %}Cancel anytime{% endif %}
             </p>
           {% endif %}
         </article>

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}File Handling — OpenLovePDF{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="article-main">
+    <header class="page-head" style="text-align:left">
+      <p class="eyebrow">Legal</p>
+      <h1>File Handling</h1>
+      <p class="page-deck">Last updated: {% now "F j, Y" %}. Exactly what happens to a file you use with OpenLovePDF — where it goes, how long it lives, and how it is deleted.</p>
+    </header>
+
+    <div class="article-body">
+      <h2>1. Two kinds of tools</h2>
+      <p>OpenLovePDF runs tools in one of two ways. The tool page tells you which one applies.</p>
+      <ul>
+        <li><strong>Browser tools (“runs in your browser”).</strong> The file is read with the browser File API and processed on your device with JavaScript/WebAssembly (canvas, pdf-lib, PDF.js, JSZip, js-yaml). It is never uploaded. There is no server request and no server copy.</li>
+        <li><strong>Server tools.</strong> The file is sent over HTTPS to our server, processed in memory or in an isolated temporary directory, and returned to you as a download.</li>
+      </ul>
+
+      <h2>2. Server tool lifecycle</h2>
+      <ol>
+        <li><strong>Receive.</strong> The upload is validated by file signature and size limit.</li>
+        <li><strong>Process.</strong> Conversion runs in memory or in a private temporary directory with restricted permissions. No other user can read it.</li>
+        <li><strong>Return.</strong> The converted file is streamed back to your browser.</li>
+        <li><strong>Delete.</strong> The uploaded and converted files are removed as soon as the response completes. A scheduled cleanup job removes anything left by an interrupted request. The default maximum retention is a few hours; most files are removed within seconds to minutes.</li>
+      </ol>
+
+      <h2>3. What we never do</h2>
+      <ul>
+        <li>We never use your files to train models.</li>
+        <li>We never sell, rent or share file contents with advertisers or data brokers.</li>
+        <li>We never keep a copy after the conversion response has been delivered.</li>
+        <li>We never inspect document contents for advertising or profiling.</li>
+      </ul>
+
+      <h2>4. Closing the page</h2>
+      <p>
+        Browser tools hold the file only in page memory. Closing or refreshing the page clears it, and any download link created for the result is revoked when the page is closed.
+        For server tools, the temporary copy is deleted by the server as described above.
+      </p>
+
+      <h2>5. Your responsibility</h2>
+      <p>
+        You must have the right to process the files you use with the service. Do not upload illegal content, malware, or files you are not authorised to handle.
+      </p>
+
+      <h2>6. Contact</h2>
+      <p><a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

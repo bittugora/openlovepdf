@@ -6159,22 +6159,48 @@ def linearize_pdf_include(request):
 # Filee-inspired tools: one shared view for every entry in tools/filee_tools.py
 # ===========================================================================
 def filee_tool_view(request, slug: str):
-    """Single view for all Filee-derived tools (one template: filee_tool.html)."""
-    from pathlib import Path as _Path
+    """Single view for all Filee-derived and competitor-gap tools.
 
+    One template (filee_tool.html) serves every entry in tools/filee_tools.py
+    and tools/pro_tools.py. Tools with ``text_input=True`` take typed text
+    instead of an upload; tools with ``two_files=True`` need two uploads.
+    """
     from django.http import FileResponse
-    from django.utils.http import content_disposition_header
 
+    from .client_tools import CLIENT_BY_SLUG
+    from .ebook_tools import EBOOK_BY_SLUG
     from .filee_ops import FileeError
     from .filee_tools import FILEE_BY_SLUG, content_type_for
+    from .pro_tools import PRO_BY_SLUG
 
-    tool = FILEE_BY_SLUG.get(slug)
+    all_tools = {**FILEE_BY_SLUG, **PRO_BY_SLUG, **CLIENT_BY_SLUG, **EBOOK_BY_SLUG}
+    tool = all_tools.get(slug)
     if tool is None:
         raise Http404("Unknown tool.")
 
-    related = [t for t in FILEE_BY_SLUG.values() if t.category == tool.category and t.slug != tool.slug][:4]
+    if slug in CLIENT_BY_SLUG:
+        # Client-side tool: the page only renders the form. The browser does
+        # the work with File API + canvas/pdf-lib/PDF.js; nothing is uploaded.
+        meta = Meta(
+            title=f"{tool.label} — free online tool",
+            description=tool.description,
+            keywords=list(tool.keywords) or [tool.label.lower(), "online", "free"],
+            og_title=f"{tool.label} — OpenLovePDF",
+            og_description=tool.description,
+        )
+        related = [t for t in CLIENT_BY_SLUG.values() if t.category == tool.category and t.slug != tool.slug][:4]
+        if not related:
+            related = [t for t in CLIENT_BY_SLUG.values() if t.slug != tool.slug][:4]
+        return render(request, "tools/client_tool.html", {
+            "meta": meta,
+            "tool": tool,
+            "related": related,
+            "client_key": tool.client,
+        })
+
+    related = [t for t in all_tools.values() if t.category == tool.category and t.slug != tool.slug][:4]
     if not related:
-        related = [t for t in FILEE_BY_SLUG.values() if t.slug != tool.slug][:4]
+        related = [t for t in all_tools.values() if t.slug != tool.slug][:4]
 
     meta = Meta(
         title=f"{tool.label} — free online tool",
@@ -6183,34 +6209,45 @@ def filee_tool_view(request, slug: str):
         og_title=f"{tool.label} — OpenLovePDF",
         og_description=tool.description,
     )
+    show_textarea = bool(tool.text_input) and (
+        not tool.options or any(opt.name == "text" for opt in tool.options)
+    )
     context = {
         "meta": meta,
         "tool": tool,
         "related": related,
         "error": "",
+        "show_textarea": show_textarea,
     }
 
     if request.method != "POST":
         return render(request, "tools/filee_tool.html", context)
 
-    uploads = request.FILES.getlist("files") or request.FILES.getlist("file")
-    if not uploads:
-        context["error"] = "Choose a file to convert."
-        return render(request, "tools/filee_tool.html", context, status=400)
+    opts = {key: request.POST.get(key, "") for key in request.POST.keys() if key != "csrfmiddlewaretoken"}
 
     try:
         files: list[tuple[str, bytes]] = []
-        total = 0
-        for upload in uploads[:50]:
-            data = upload.read(160 * 1024 * 1024 + 1)
-            if not data:
-                raise FileeError("The uploaded file is empty.")
-            total += len(data)
-            if total > 160 * 1024 * 1024:
-                raise FileeError("The upload is larger than the allowed limit.")
-            files.append((upload.name or "file", data))
+        if not tool.text_input:
+            uploads = request.FILES.getlist("files") or request.FILES.getlist("file")
+            if not uploads:
+                context["error"] = "Choose a file to convert."
+                return render(request, "tools/filee_tool.html", context, status=400)
+            if tool.two_files and len(uploads) < 2:
+                context["error"] = "Choose two files for this tool."
+                return render(request, "tools/filee_tool.html", context, status=400)
+            total = 0
+            for upload in uploads[:50]:
+                data = upload.read(160 * 1024 * 1024 + 1)
+                if not data:
+                    raise FileeError("The uploaded file is empty.")
+                total += len(data)
+                if total > 160 * 1024 * 1024:
+                    raise FileeError("The upload is larger than the allowed limit.")
+                files.append((upload.name or "file", data))
+        else:
+            # Text tools take their input from the form's textarea.
+            opts.setdefault("text", request.POST.get("text", ""))
 
-        opts = {key: request.POST.get(key, "") for key in request.POST.keys() if key != "csrfmiddlewaretoken"}
         output, filename = tool.run(files, opts)
         if not output:
             raise FileeError("The converter did not produce a file.")

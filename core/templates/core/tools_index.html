@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load tool_icons %}
 
 {% block title %}All PDF tools — OpenLovePDF{% endblock %}
 
 {% block content %}
 <div class="container py-5">
   <header class="page-head">
-    <p class="eyebrow">{{ tool_count }} tools, one place</p>
+    <p class="ax-section__eyebrow" style="justify-content:center">{{ tool_count }} tools, one place</p>
     <h1>All OpenLovePDF tools</h1>
     <p class="page-deck">
       Find any converter or PDF utility in seconds. Every tool runs on the same
@@ -14,9 +15,9 @@
     </p>
   </header>
 
-  <nav class="chip-row" aria-label="Jump to a category">
+  <nav class="chip-row" aria-label="Jump to a category" style="justify-content:center">
     {% for slug, label, description, items in tool_groups %}
-      <a class="chip" href="#{{ slug }}">{{ label }} ({{ items|length }})</a>
+      <a class="chip" href="#{{ slug }}">{{ label }} <span class="text-muted">({{ items|length }})</span></a>
     {% endfor %}
   </nav>
 
@@ -28,12 +29,12 @@
         {% for tool in items %}
           <a class="tool-tile" href="{% url tool.url_name %}">
             <div class="tool-tile__top">
-              <span class="tool-tile__badge tool-tile__badge--{{ tool.category }}">{{ tool.badge }}</span>
+              <span class="tool-tile__badge">{% tool_icon tool.slug tool.category %}</span>
               {% if tool.accepts %}<span class="chip">{{ tool.accepts }}</span>{% endif %}
             </div>
             <p class="tool-tile__name">{{ tool.label }}</p>
             <p class="tool-tile__desc">{{ tool.description }}</p>
-            <span class="tool-tile__cta">Open →</span>
+            <span class="tool-tile__cta">Open tool</span>
           </a>
         {% endfor %}
       </div>

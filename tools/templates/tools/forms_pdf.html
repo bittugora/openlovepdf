@@ -5,6 +5,7 @@
 {% load i18n %}
 {% load static %}
 {% load blog_tags %}
+{% load tool_icons %}
 
 {% block title %}PDF Forms — Fill Form Online & Create Fillable PDFs{% endblock %}
 
@@ -56,17 +57,6 @@
         color: var(--ilove-text-muted);
         max-width: 750px;
         margin: 0 auto;
-    }
-
-    .ilove-upload-zone {
-        border: 2px dashed #cbd5e1;
-        border-radius: 18px;
-        padding: 3.5rem 1.5rem;
-        text-align: center;
-        background: #ffffff;
-        cursor: pointer;
-        transition: all 0.25s ease;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
     }
     .ilove-upload-zone:hover, .ilove-upload-zone.dragover {
         border-color: var(--ilove-primary);
@@ -452,25 +442,18 @@
 
     <!-- 1. HERO & UPLOAD SECTION -->
     <div id="uploadHeroSection">
-        <div class="forms-hero text-gradient">
-            <h1>PDF Forms</h1>
-            <p>Automatically create fillable PDFs or fill PDF forms with editable text fields, checkboxes, radio buttons, and lists.</p>
-        </div>
+        {% tool_hero "forms_pdf" %}
 
         <div class="row justify-content-center">
             <div class="col-lg-8 col-xl-7">
-                <div class="ilove-upload-zone" id="dropZone" onclick="document.getElementById('pdfFileInput').click();">
+                <label class="ax-tool__drop" for="pdfFileInput" id="dropZone" onclick="document.getElementById('pdfFileInput').click();">
                     <input type="file" id="pdfFileInput" accept="application/pdf" class="d-none">
                     
                     <div class="mb-3">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="none" stroke="#e5322d" stroke-width="1.6" viewBox="0 0 24 24">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                            <polyline points="14 2 14 8 20 8"></polyline>
-                            <path d="M9 13h6"></path>
-                            <path d="M9 17h3"></path>
-                            <rect x="8" y="9" width="3" height="3" rx="0.5"></rect>
-                        </svg>
-                    </div>
+                        <span class="ax-tool__drop-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                        </span>
+                    </label>
 
                     <h3 class="fw-bold mb-2">Select PDF file</h3>
                     <p class="text-secondary mb-4">or drop PDF here to start creating or filling forms</p>

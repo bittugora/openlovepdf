@@ -25,6 +25,37 @@ sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw --force enable
 sudo systemctl enable --now redis-server
 ```
 
+### Calibre (`ebook-convert`) — ebook converters
+
+The 39 ebook tools (`azw`, `azw3`, `azw4`, `cbc`, `cbr`, `cbz`, `chm`, `epub`,
+`fb2`, `htm`, `htmlz`, `lit`, `lrf`, `mobi`, `pdb`, `pml`, `prc`, `rb`, `snb`,
+`tcr`, `txtz` ↔ PDF) are driven by Calibre's `ebook-convert`. It is **not**
+vendored in the repo (the macOS bundle is 1.4 GB and `.gitignore`d), so install
+it on the server:
+
+```bash
+# Official installer — installs to /opt/calibre (recommended; newest release)
+sudo -v && wget -nv -O- https://download.calibre-ebook.com/linux-installer.sh | sudo sh /dev/stdin
+
+# or the distro package (older, pulls in Qt/GTK desktop deps)
+# sudo apt install -y calibre
+
+# verify as the app user
+sudo -u openlovepdf /opt/calibre/ebook-convert --version
+```
+
+`tools/ebook_ops.py` looks for `ebook-convert` in this order: `CALIBRE_EBOOK_CONVERT`
+(env override), the vendored macOS app, `/Applications/calibre.app`, `/opt/calibre`,
+`/usr/local/bin`, `/usr/bin`, then `PATH`. It runs headless (`QT_QPA_PLATFORM=offscreen`
+and a per-run `CALIBRE_CONFIG_DIRECTORY`), so no X display is needed.
+
+Without Calibre the native Python fallbacks still cover `pdf → cbc, cbr, cbz,
+chm, htm` and `cbc / cbr / cbz / epub / htm / txtz → pdf`; the remaining
+formats (`azw`, `azw3`, `azw4`, `fb2`, `htmlz`, `lit`, `lrf`, `mobi`, `pdb`,
+`pml`, `prc`, `rb`, `snb`, `tcr`) return a clear "ebook converter is not
+installed on this server" error instead of a broken file. Install Calibre on
+the server for the full 20-format matrix.
+
 Add swap on small VPS instances (LibreOffice is memory-hungry):
 
 ```bash
@@ -267,6 +298,7 @@ restarts services. Run `python manage.py test` before deploying.
 | Browser keeps upgrading localhost to HTTPS | Clear the HSTS entry for `localhost` (Chrome: `chrome://net-internals/#hsts` → Delete domain security policies), then open `http://127.0.0.1:8000`. |
 | Word/Excel conversions fail | `soffice --version`; ensure `HOME` is writable (systemd `ProtectHome=true` is fine because the app uses per-job profiles under media). |
 | Ghostscript missing | `gs --version`; set `GHOSTSCRIPT_COMMAND` if installed elsewhere. |
+| Ebook conversions fail ("ebook converter is not installed") | `sudo -u openlovepdf /opt/calibre/ebook-convert --version`; install Calibre (section 2) or set `CALIBRE_EBOOK_CONVERT=/path/to/ebook-convert`. |
 | Uploads rejected as wrong type | Verify the file really is what its extension says; the signature guard blocks polyglots by design. |
 | Ads never unlock | Check `AD_MIN_WATCH_SECONDS`, browser console for the completion call, and that `/ad/complete/` returns 200. |
 | Static files 404 after deploy | Re-run `collectstatic`; check `STATIC_ROOT` and nginx alias. |

@@ -84,3 +84,50 @@ class ContactForm(forms.Form):
     )
     # Simple honeypot: real people leave it empty.
     website = forms.CharField(required=False, widget=forms.HiddenInput)
+
+
+class OTPForm(forms.Form):
+    """The 8-digit code emailed to the visitor during signup."""
+
+    code = forms.CharField(
+        label=_("Verification code"),
+        max_length=8,
+        min_length=8,
+        widget=forms.TextInput(
+            attrs={
+                "inputmode": "numeric",
+                "autocomplete": "one-time-code",
+                "placeholder": "12345678",
+                "pattern": "[0-9]{8}",
+                "maxlength": "8",
+            }
+        ),
+    )
+
+    def clean_code(self):
+        code = (self.cleaned_data.get("code") or "").strip()
+        if not (len(code) == 8 and code.isdigit()):
+            raise ValidationError(_("Enter the 8-digit code from your email."))
+        return code
+
+
+class FeedbackForm(forms.Form):
+    """A registered user's report about one tool."""
+
+    kind = forms.ChoiceField(
+        label=_("What is this about?"),
+        choices=(
+            ("bug", "Something is broken"),
+            ("conversion", "Wrong or poor conversion"),
+            ("idea", "Feature idea"),
+            ("other", "Other"),
+        ),
+        initial="bug",
+    )
+    message = forms.CharField(
+        label=_("Describe the issue"),
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={"rows": 4, "placeholder": "What happened? What did you expect instead?"}
+        ),
+    )

@@ -2,19 +2,17 @@
 {% load i18n %}
 {% load static %}
 {% load blog_tags %}
+{% load tool_icons %}
 
 {% block title %}{% trans 'Base64' %} {% trans 'To' %} {% trans 'PDF' %}{% endblock %}
 
 {% block content %}
 <div class="container py-5 mt-5">
-    <div class="text-center mb-5">
-        <h1 class="display-4 fw-bold text-gradient">{% trans 'Base64' %} {% trans 'To' %} {% trans 'PDF' %}</h1>
-        <p class="lead text-secondary">Decode Base64 text, then export the decoded text as a PDF.</p>
-    </div>
+    {% tool_hero "base64_to_pdf" %}
 
     <div class="row justify-content-center">
         <div class="col-lg-8">
-            <div class="modern-card">
+            <div class="ax-tool__card modern-card">
                 <form method="post">
                     {% csrf_token %}
                     <div class="mb-4">

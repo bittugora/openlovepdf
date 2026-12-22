@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Verify your email — OpenLovePDF{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="auth-shell">
+    <div class="auth-card">
+      <p class="eyebrow">One last step</p>
+      <h1>Check your email</h1>
+      <p class="auth-lede">
+        We sent an 8-digit verification code to <strong>{{ email }}</strong>.
+        Enter it below to finish creating your account. The code expires in 15 minutes.
+      </p>
+
+      <form method="post" class="auth-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="step" value="verify">
+        <input type="hidden" name="next" value="{{ next }}">
+        <div>
+          <label for="{{ form.code.id_for_label }}">Verification code</label>
+          {{ form.code }}
+          {{ form.code.errors }}
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Verify email &amp; create account</button>
+      </form>
+
+      <form method="post" action="{% url 'monetization:resend_otp' %}" class="mt-3">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost btn-block">Resend a new code</button>
+      </form>
+
+      <p class="auth-alt">
+        Wrong email? <a href="{% url 'monetization:signup' %}">Start again</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -11,6 +11,7 @@ from .models import (
     Payment,
     Plan,
     Subscription,
+    ToolFeedback,
     UsageDay,
     money,
 )
@@ -125,8 +126,8 @@ class AdPlacementAdmin(admin.ModelAdmin):
 @admin.register(Plan)
 class PlanAdmin(admin.ModelAdmin):
     list_display = (
-        "name", "code", "price_display", "daily_file_limit", "billing_months",
-        "is_active", "is_featured", "sort_order",
+        "name", "code", "price_display", "annual_price_display", "daily_file_limit",
+        "billing_months", "is_active", "is_featured", "sort_order",
     )
     list_editable = ("is_active", "is_featured", "sort_order")
     list_filter = ("is_active", "is_featured")
@@ -134,13 +135,14 @@ class PlanAdmin(admin.ModelAdmin):
     prepopulated_fields = {"code": ("name",)}
     fieldsets = (
         (None, {"fields": ("code", "name", "tagline", "sort_order", "is_active", "is_featured")}),
-        ("Pricing", {"fields": ("price_cents", "billing_months", "daily_file_limit")}),
+        ("Pricing", {"fields": ("price_cents", "annual_price_cents", "billing_months", "daily_file_limit")}),
         ("Marketing", {"fields": ("features", "stripe_price_id")}),
     )
     help_text = (
         "daily_file_limit is the number of tool uses per day (one conversion counts "
         "once, however many files it contains). billing_months=3 marks a one-time "
-        "three-month pass."
+        "three-month pass. annual_price_cents is the yearly price in cents — set it "
+        "to 0 to hide the yearly option for that plan."
     )
 
 
@@ -220,3 +222,25 @@ class ConversionLogAdmin(admin.ModelAdmin):
     search_fields = ("tool", "subject")
     date_hierarchy = "created_at"
     readonly_fields = [f.name for f in ConversionLog._meta.fields]
+
+
+@admin.register(ToolFeedback)
+class ToolFeedbackAdmin(admin.ModelAdmin):
+    list_display = ("tool_slug", "kind", "status", "user", "created_at")
+    list_filter = ("status", "kind", "tool_slug")
+    search_fields = ("tool_slug", "message", "user__email", "user__username")
+    raw_id_fields = ("user",)
+    readonly_fields = ("created_at", "updated_at")
+    actions = ("mark_in_review", "mark_resolved", "mark_closed")
+
+    @admin.action(description="Mark selected as in review")
+    def mark_in_review(self, request, queryset):
+        queryset.update(status=ToolFeedback.Status.IN_REVIEW)
+
+    @admin.action(description="Mark selected as resolved")
+    def mark_resolved(self, request, queryset):
+        queryset.update(status=ToolFeedback.Status.RESOLVED)
+
+    @admin.action(description="Mark selected as closed")
+    def mark_closed(self, request, queryset):
+        queryset.update(status=ToolFeedback.Status.CLOSED)

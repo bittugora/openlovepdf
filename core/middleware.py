@@ -19,7 +19,7 @@ BLOCKED_EXTENSIONS = {
     ".ps1", ".psm1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".hta",
     ".jar", ".class", ".py", ".pyc", ".pyw", ".sh", ".bash", ".zsh", ".csh",
     ".php", ".php3", ".php4", ".php5", ".phtml", ".jsp", ".jspx", ".asp",
-    ".aspx", ".ashx", ".cgi", ".pl", ".rb", ".lua", ".so", ".dylib", ".bin",
+    ".aspx", ".ashx", ".cgi", ".pl", ".lua", ".so", ".dylib", ".bin",
     ".img", ".iso", ".dmg", ".apk", ".deb", ".rpm", ".appimage", ".lnk",
     ".htaccess", ".htpasswd", ".env", ".ini", ".conf", ".sql",
 }
@@ -59,6 +59,25 @@ EXTENSION_FAMILIES = {
     ".markdown": {"text"},
     ".txt": {"text"},
     ".epub": {"zip"},
+    ".azw": {"ebook"},
+    ".azw3": {"ebook"},
+    ".azw4": {"ebook"},
+    ".mobi": {"ebook"},
+    ".prc": {"ebook"},
+    ".pdb": {"ebook"},
+    ".rb": {"ebook"},
+    ".snb": {"ebook"},
+    ".tcr": {"ebook"},
+    ".cbc": {"zip"},
+    ".cbz": {"zip"},
+    ".cbr": {"rar", "zip"},
+    ".htmlz": {"zip"},
+    ".txtz": {"zip"},
+    ".chm": {"chm"},
+    ".lit": {"lit"},
+    ".lrf": {"lrf"},
+    ".fb2": {"fb2", "xml", "text"},
+    ".pml": {"text"},
     ".zip": {"zip"},
     ".tar": {"tar"},
     ".gz": {"gzip"},
@@ -112,6 +131,12 @@ _SIGNATURES = {
     "xml": (b"<?xml",),
     "json": (b"{", b"["),
     "audio": (b"ID3", b"RIFF", b"fLaC", b"OggS", b"\xff\xfb", b"\x00\x00\x00\x18ftyp"),
+    "rar": (b"Rar!\x1a\x07",),
+    "chm": (b"ITSF",),
+    "lit": (b"ITOLITLS",),
+    "lrf": (b"L\x00R\x00F\x00",),
+    "fb2": (b"<?xml", b"<FictionBook"),
+    "ebook": (),
 }
 
 _TEXT_SAFE_EXTENSIONS = {".txt", ".md", ".markdown", ".csv", ".json", ".xml", ".html", ".htm", ".svg", ".rtf"}
@@ -370,6 +395,14 @@ class UploadGuardMiddleware:
         if "heic" in expected or "avif" in expected or "audio" in expected:
             if len(head) >= 12 and head[4:8] in {b"ftyp", b"moov", b"mdat"}:
                 return None
+
+        # Palm/MOBI-family containers (azw, azw3, mobi, prc, pdb, rb, snb, tcr)
+        # have no single leading magic — the type lives at offset 60. Reject
+        # only executables and empty files for this family.
+        if "ebook" in expected:
+            if head[:2] in (b"MZ", b"\x7fE"):
+                return "This file does not match its extension."
+            return None
 
         # Fonts: TrueType, OpenType, WOFF and WOFF2 each have a 4-byte magic.
         if "font" in expected:

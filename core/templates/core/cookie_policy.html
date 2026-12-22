@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Cookie Policy — OpenLovePDF{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="article-main">
+    <header class="page-head" style="text-align:left">
+      <p class="eyebrow">Legal</p>
+      <h1>Cookie Policy</h1>
+      <p class="page-deck">Last updated: {% now "F j, Y" %}. What cookies OpenLovePDF uses, why, and how you control them.</p>
+    </header>
+
+    <div class="article-body">
+      <h2>1. What cookies are</h2>
+      <p>Cookies are small text files a site stores in your browser. Some are essential for the site to work; others are optional and only set with your consent.</p>
+
+      <h2>2. Cookies we use</h2>
+      <table>
+        <thead><tr><th>Name / type</th><th>Purpose</th><th>Category</th><th>Duration</th></tr></thead>
+        <tbody>
+          <tr><td>sessionid</td><td>Keeps you signed in and links your daily usage allowance to your session.</td><td>Essential</td><td>Session / up to 2 weeks</td></tr>
+          <tr><td>csrftoken</td><td>Protects forms against cross-site request forgery.</td><td>Essential</td><td>1 year</td></tr>
+          <tr><td>olp-cookie-choice</td><td>Remembers whether you accepted optional cookies (stored in localStorage, not sent to us).</td><td>Essential</td><td>Until cleared</td></tr>
+          <tr><td>Analytics</td><td>Aggregate page views to understand which tools are used. Loaded only if you choose “Accept all”.</td><td>Optional</td><td>Up to 13 months</td></tr>
+          <tr><td>Advertising</td><td>Supports the free ad-funded path. Loaded only if you choose “Accept all”. Never receives document content.</td><td>Optional</td><td>Per ad partner</td></tr>
+        </tbody>
+      </table>
+
+      <h2>3. Your choices</h2>
+      <p>
+        When you first visit, the cookie notice lets you choose <strong>Essential only</strong> or <strong>Accept all</strong>.
+        You can change your choice at any time by clearing this site’s data in your browser, which brings the notice back.
+        You can also block or delete cookies in your browser settings; essential cookies are needed for sign-in and quotas.
+      </p>
+
+      <h2>4. Third parties</h2>
+      <p>
+        Our payment processor (Stripe) and, if you accept optional cookies, analytics and advertising partners may set their own cookies subject to their policies.
+        We do not pass the contents of your documents to any third party.
+      </p>
+
+      <h2>5. Do Not Track and Global Privacy Control</h2>
+      <p>
+        We honour Global Privacy Control (GPC) signals where your browser sends them: optional analytics and advertising cookies are not loaded when GPC is set.
+      </p>
+
+      <h2>6. Contact</h2>
+      <p><a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

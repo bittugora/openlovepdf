@@ -99,7 +99,7 @@
         {% else %}
           <p class="muted">
             You are on the ad-supported path: one short ad unlocks one full conversion.
-            Plans start at <strong>$0.25/month for 25 tool uses per day</strong>.
+            {% if cheapest %}Plans start at <strong>{{ cheapest.price_display }}/{{ cheapest.period_label }} for {{ cheapest.daily_file_limit }} tool uses per day</strong>.{% endif %}
           </p>
           <div class="account-stat">
             <div class="account-stat__item">

@@ -40,7 +40,7 @@
       </p>
       <ul class="auth-benefits">
         <li>Start free with one ad per conversion</li>
-        <li>Upgrade any time from $0.25/month</li>
+        <li>{% if cheapest %}Upgrade any time from {{ cheapest.price_display }}/{{ cheapest.period_label }}{% endif %}</li>
         <li>Cancel in two clicks</li>
       </ul>
     </div>

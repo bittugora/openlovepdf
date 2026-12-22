@@ -627,12 +627,14 @@ def _stripe_post(path: str, data: list[tuple[str, str]]) -> dict:
     return response.json()
 
 
-def create_checkout_session(request, plan: Plan) -> str:
+def create_checkout_session(request, plan: Plan, *, billing: str = "monthly") -> str:
     """Create a Stripe Checkout session and return its redirect URL.
 
     One-month plans use a recurring subscription. The three-month pass is a
     single payment that grants 3 months of access (``billing_months=3``), which
     keeps the "$1 for 100 uses/day for 3 months" offer simple for customers.
+    ``billing="yearly"`` selects the plan's yearly price (a recurring yearly
+    subscription) when the plan has one.
     """
     if not payments_enabled():
         raise PaymentError("Payments are not configured yet.")
@@ -640,7 +642,10 @@ def create_checkout_session(request, plan: Plan) -> str:
     if user is None or not user.is_authenticated:
         raise PaymentError("Please sign in before subscribing.")
 
-    amount = plan.price_cents
+    billing = "yearly" if str(billing or "").lower() in ("yearly", "annual", "year") else "monthly"
+    if billing == "yearly" and not plan.has_annual:
+        raise PaymentError("This plan does not offer yearly billing.")
+    amount = plan.annual_price_cents if billing == "yearly" else plan.price_cents
     if not amount:
         raise PaymentError("The free plan does not need a checkout.")
     minimum = int(getattr(settings, "STRIPE_MIN_CHARGE_CENTS", 50))
@@ -649,12 +654,13 @@ def create_checkout_session(request, plan: Plan) -> str:
             f"Card checkout for this plan is below the ${minimum / 100:.2f} "
             "provider minimum. Choose Plus or contact support for a $0.25 invoice."
         )
-    months = max(1, int(plan.billing_months or 1))
-    recurring = months == 1
+    months = 12 if billing == "yearly" else max(1, int(plan.billing_months or 1))
+    recurring = months == 1 or billing == "yearly"
     metadata = {
         "user_id": str(user.pk),
         "plan_code": plan.code,
         "billing_months": str(months),
+        "billing": billing,
     }
     success = (
         request.build_absolute_uri(f"/pricing/checkout/success/?plan={plan.code}")
@@ -673,16 +679,17 @@ def create_checkout_session(request, plan: Plan) -> str:
         (
             "line_items[0][price_data][product_data][description]",
             f"{plan.daily_file_limit} tool uses per day"
-            + (" for 3 months" if months == 3 else ""),
+            + (" for 3 months" if months == 3 else (" for 1 year" if billing == "yearly" else "")),
         ),
         ("allow_promotion_codes", "true"),
         ("billing_address_collection", "auto"),
     ]
     if recurring:
-        data.append(("line_items[0][price_data][recurring][interval]", "month"))
+        data.append(("line_items[0][price_data][recurring][interval]", "year" if billing == "yearly" else "month"))
         data.append(("subscription_data[metadata][user_id]", str(user.pk)))
         data.append(("subscription_data[metadata][plan_code]", plan.code))
         data.append(("subscription_data[metadata][billing_months]", str(months)))
+        data.append(("subscription_data[metadata][billing]", billing))
     for key, value in metadata.items():
         data.append((f"metadata[{key}]", value))
 
@@ -694,10 +701,10 @@ def create_checkout_session(request, plan: Plan) -> str:
         provider_checkout_id=event.get("id", ""),
         amount_cents=amount,
         currency="USD",
-        billing_period=f"{months}m",
+        billing_period="yearly" if billing == "yearly" else f"{months}m",
         status=Payment.Status.CREATED,
     )
-    logger.info("Created checkout %s for user %s plan %s", payment.reference, user.pk, plan.code)
+    logger.info("Created checkout %s for user %s plan %s (%s)", payment.reference, user.pk, plan.code, billing)
     url = event.get("url")
     if not url:
         raise PaymentError("The payment provider did not return a checkout URL.")
@@ -833,3 +840,58 @@ def grant_manual_subscription(
 
 def random_reference() -> str:
     return secrets.token_hex(16)
+
+
+# ---------------------------------------------------------------------------
+# Signup OTP (8-digit email verification)
+# ---------------------------------------------------------------------------
+
+OTP_LENGTH = 8
+OTP_TTL_MINUTES = int(getattr(settings, "SIGNUP_OTP_TTL_MINUTES", 15))
+OTP_MAX_ATTEMPTS = int(getattr(settings, "SIGNUP_OTP_MAX_ATTEMPTS", 6))
+
+
+def _otp_hash(email: str, code: str) -> str:
+    return hashlib.sha256(f"{settings.SECRET_KEY}:{email}:{code}".encode()).hexdigest()
+
+
+def generate_signup_otp(email: str) -> str:
+    """Create a fresh 8-digit code for ``email`` and return the plain code."""
+    from .models import SignupOTP
+
+    email = (email or "").strip().lower()
+    code = "".join(str(secrets.randbelow(10)) for _ in range(OTP_LENGTH))
+    SignupOTP.objects.filter(email=email, is_used=False).update(is_used=True)
+    SignupOTP.objects.create(
+        email=email,
+        code_hash=_otp_hash(email, code),
+        password_hash="",
+        expires_at=timezone.now() + timedelta(minutes=OTP_TTL_MINUTES),
+    )
+    return code
+
+
+def verify_signup_otp(email: str, code: str):
+    """Return the matching SignupOTP row, or None. Marks it used on success."""
+    from .models import SignupOTP
+
+    email = (email or "").strip().lower()
+    code = (code or "").strip()
+    if len(code) != OTP_LENGTH or not code.isdigit():
+        return None
+    otp = (
+        SignupOTP.objects.filter(email=email, is_used=False)
+        .order_by("-created_at")
+        .first()
+    )
+    if otp is None or otp.is_expired:
+        return None
+    if otp.attempts >= OTP_MAX_ATTEMPTS:
+        return None
+    if not hmac.compare_digest(otp.code_hash, _otp_hash(email, code)):
+        otp.attempts += 1
+        otp.save(update_fields=["attempts"])
+        return None
+    otp.is_used = True
+    otp.save(update_fields=["is_used"])
+    return otp

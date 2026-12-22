@@ -2,6 +2,7 @@
 {% load i18n %}
 {% load static %}
 {% load blog_tags %}
+{% load tool_icons %}
 {% block title %}Edit PDF — Add Text, Images, Shapes & Annotations Online{% endblock %}
 {% block extraheads %}
 <!-- PDF.js CDN for client-side visual page thumbnail & canvas rendering -->
@@ -38,16 +39,6 @@
         color: #64748b;
     }
     /* Upload Box */
-    .ilove-upload-zone {
-        border: 2px dashed #cbd5e1;
-        border-radius: 16px;
-        padding: 3.5rem 2rem;
-        text-align: center;
-        background: #ffffff;
-        cursor: pointer;
-        transition: all 0.25s ease;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
-    }
     .ilove-upload-zone:hover, .ilove-upload-zone.dragover {
         border-color: var(--ilove-primary);
         background: #fff8f8;
@@ -405,22 +396,18 @@
 {% block content %}
 <div class="container-fluid px-lg-4 py-5 mt-5">
     <!-- Hero Header -->
-    <div class="edit-hero text-gradient">
-        <h1 class="display-5 fw-bold">Edit PDF</h1>
-        <p class="lead">Add text, images, shapes and freehand annotations to your PDF document. Edit size, font, and color.</p>
-    </div>
+    {% tool_hero "edit_pdf" %}
     <!-- Alert / Flash Messages -->
     <div id="alertBox" class="alert alert-danger d-none mx-auto" style="max-width: 800px;" role="alert"></div>
     <!-- 1. UPLOAD VIEW (INITIAL STATE) -->
     <div id="uploadView" class="row justify-content-center">
         <div class="col-lg-7">
-            <div class="ilove-upload-zone" id="dropZone">
+            <label class="ax-tool__drop" for="pdfFileInput" id="dropZone">
                 <input type="file" id="pdfFileInput" accept=".pdf" class="d-none">
                 <input type="file" id="imageAssetInput" accept="image/png, image/jpeg, image/jpg, image/webp, image/svg+xml" class="d-none">
-                <svg xmlns="http://www.w3.org/2000/svg" width="68" height="68" fill="none" stroke="var(--ilove-primary)" stroke-width="1.8" viewBox="0 0 24 24" class="mb-3">
-                    <path d="M12 20h9"></path>
-                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                </svg>
+                <span class="ax-tool__drop-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                        </span>
                 <h3 class="fw-bold mb-2">Select PDF file</h3>
                 <p class="text-secondary mb-3">or drop PDF here to start editing</p>
                 <button type="button" class="ilove-upload-btn" onclick="document.getElementById('pdfFileInput').click();">
@@ -431,7 +418,7 @@
                     </svg>
                     Select PDF file
                 </button>
-            </div>
+            </label>
         </div>
     </div>
     <!-- 2. WORKSPACE VIEW (FILE LOADED) -->

@@ -1,199 +1,184 @@
 {% extends "base.html" %}
 {% load static %}
+{% load tool_icons %}
 
 {% block title %}OpenLovePDF — Free Online PDF & File Tools to Merge, Split, Compress & Convert{% endblock %}
 
 {% block content %}
-<section class="tf-hero" aria-labelledby="hero-heading">
+<section class="ax-hero" aria-labelledby="hero-heading">
   <div class="container">
-    <div class="tf-hero__grid">
-      <div class="tf-hero__copy">
-        <p class="tf-eyebrow"><span class="tf-eyebrow__heart" aria-hidden="true"></span>{{ tool_count }} tools · Twin-flame love for every file</p>
-        <h1 id="hero-heading">Two flames.<br><span class="tf-grad">One open place.</span><br><em>Every file, loved.</em></h1>
-        <p class="tf-hero__lead">
-          Merge, split, compress, scan and convert PDFs to Word, Excel,
-          PowerPoint, JPG or Markdown — and now images, e-books, data, fonts,
-          archives and more. Every tool runs in your browser with the same
-          privacy-first promise: files are deleted automatically and never
-          used to train models.
+    <div class="ax-hero__grid">
+      <div class="ax-hero__copy" data-ax-parallax="0.05">
+        <p class="ax-pill"><span class="ax-pill__dot" aria-hidden="true"></span>{{ tool_count }} tools · Free to start</p>
+        <h1 id="hero-heading">Every file,<br><em>handled with care.</em></h1>
+        <p class="ax-hero__lead">
+          Merge, split, compress and convert PDFs to Word, Excel, PowerPoint,
+          JPG or Markdown — plus images, e-books, data, fonts and archives.
+          Every tool runs in your browser with the same promise: files are
+          deleted automatically and never used to train models.
         </p>
-        <div class="tf-hero__actions">
+        <div class="ax-hero__actions">
           <a class="btn btn-primary btn-lg" href="{% url 'tools:merge_pdf' %}">Merge PDFs free</a>
           <a class="btn btn-ghost btn-lg" href="{% url 'core:tools_index' %}">Browse all {{ tool_count }} tools</a>
         </div>
-        <div class="tf-hero__trust">
-          <span><i aria-hidden="true"></i> Files deleted automatically</span>
+        <div class="ax-hero__trust">
+          <span><i aria-hidden="true"></i> Most tools run in your browser</span>
           <span><i aria-hidden="true"></i> No watermarks</span>
           <span><i aria-hidden="true"></i> No account required to start</span>
         </div>
       </div>
 
-      <div class="tf-scene" aria-label="Two people working together in a glass-walled office overlooking an island">
-        <span class="tf-scene__float tf-scene__float--a" aria-hidden="true"></span>
-        <span class="tf-scene__float tf-scene__float--b" aria-hidden="true"></span>
-        <span class="tf-scene__float tf-scene__float--c" aria-hidden="true"></span>
-        <div class="tf-scene__frame">
-          <img src="{% static 'img/brand/twinflame-hero.svg' %}" width="1200" height="900"
-               alt="A woman and a man working side by side at a desk in a glass-walled office. Outside the glass: an island with sea, mountains, clouds, birds, plants and flowers. The PC and laptop both show the OpenLovePDF app in a browser."
+      <div class="ax-scene" aria-label="Two colleagues working together in a glass-walled office overlooking an island">
+        <span class="ax-scene__float ax-scene__float--a" aria-hidden="true"></span>
+        <span class="ax-scene__float ax-scene__float--b" aria-hidden="true"></span>
+        <span class="ax-scene__float ax-scene__float--c" aria-hidden="true"></span>
+        <div class="ax-scene__frame">
+          <img src="{% static 'img/brand/astra-hero.png' %}" width="1200" height="900"
+               alt="Two colleagues working side by side at a desk in a glass-walled office. Outside the glass: an island with sea, mountains, clouds, birds, plants and flowers. The desktop and laptop both show the OpenLovePDF app in a browser."
                loading="eager" decoding="async">
-          <span class="tf-scene__glare" aria-hidden="true"></span>
+          <span class="ax-scene__glare" aria-hidden="true"></span>
         </div>
-        <div class="tf-scene__badge"><i aria-hidden="true"></i> Twin-flame workspace · {{ tool_count }} tools</div>
+        <div class="ax-scene__tag"><i aria-hidden="true"></i> {{ tool_count }} tools · one workspace</div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="container py-4" aria-labelledby="popular-heading">
-  <div class="section-head">
-    <div>
-      <p class="eyebrow">Most loved</p>
-      <h2 id="popular-heading">Start with a popular tool</h2>
-      <p>One click, no sign-up. The free path is one short ad per conversion.</p>
+<section class="ax-section" aria-labelledby="popular-heading">
+  <div class="container">
+    <div class="ax-section__head">
+      <div>
+        <p class="ax-section__eyebrow">Most used</p>
+        <h2 class="ax-section__title" id="popular-heading">Start with a popular tool</h2>
+        <p class="ax-section__sub">One click, no sign-up. The free path is one short ad per conversion.</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{% url 'core:tools_index' %}">All {{ tool_count }} tools</a>
     </div>
-    <a class="btn btn-ghost btn-sm" href="{% url 'core:tools_index' %}">All {{ tool_count }} tools</a>
+    <div class="tool-grid">
+      {% for tool in popular_tools %}
+        <a class="tool-tile" href="{% url tool.url_name %}">
+          <div class="tool-tile__top">
+            <span class="tool-tile__badge">{% tool_icon tool.slug tool.category %}</span>
+            {% if tool.accepts %}<span class="chip">{{ tool.accepts }}</span>{% endif %}
+          </div>
+          <p class="tool-tile__name">{{ tool.label }}</p>
+          <p class="tool-tile__desc">{{ tool.description }}</p>
+          <span class="tool-tile__cta">Open tool</span>
+        </a>
+      {% endfor %}
+    </div>
   </div>
-  <div class="tool-grid">
-    {% for tool in popular_tools %}
-      <a class="tool-tile" href="{% url tool.url_name %}">
-        <div class="tool-tile__top">
-          <span class="tool-tile__badge tool-tile__badge--{{ tool.category }}">{{ tool.badge }}</span>
-          {% if tool.accepts %}<span class="chip">{{ tool.accepts }}</span>{% endif %}
+</section>
+
+<section class="ax-section" aria-labelledby="promise-heading">
+  <div class="container">
+    <div class="ax-band" data-ax-parallax="0.03">
+      <div class="ax-band__head">
+        <p class="ax-section__eyebrow">The OpenLovePDF promise</p>
+        <h2 id="promise-heading">Crafted for people who care about their files</h2>
+        <p>Every conversion is fast, private and honest about how it is funded. No dark patterns, no hidden limits, no watermarks.</p>
+      </div>
+      <div class="ax-band__grid">
+        <article class="ax-band__card">
+          <div class="ax-band__icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.5 1.1 4.5 2.7"/><path d="M12 21s7-4.35 9.5-8.5C23.5 9 21.5 5.5 18 5.5c-2 0-3.5 1.1-4.5 2.7"/></svg>
+          </div>
+          <h3>Made with care</h3>
+          <p>Tools that meet you where you are: clear labels, sensible defaults and results that look right the first time.</p>
+          <ul>
+            <li>{{ tool_count }} tools for PDF, images, e-books and data</li>
+            <li>No install, no account needed to start</li>
+            <li>Works on desktop, tablet and phone</li>
+          </ul>
+        </article>
+        <article class="ax-band__card">
+          <div class="ax-band__icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3>Built on trust</h3>
+          <p>Hardened validation, isolated processing and automatic cleanup are the defaults — not paid extras.</p>
+          <ul>
+            <li>Most tools run in your browser — nothing uploaded</li>
+            <li>Validated uploads and isolated processing</li>
+            <li>Honest pricing: one ad or a simple plan</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ax-section" aria-labelledby="categories-heading">
+  <div class="container">
+    <div class="ax-section__head">
+      <div>
+        <p class="ax-section__eyebrow">All tools</p>
+        <h2 class="ax-section__title" id="categories-heading">Everything you need for documents</h2>
+        <p class="ax-section__sub">Grouped so you can find the right converter in seconds.</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{% url 'core:tools_index' %}">Open the full directory</a>
+    </div>
+    {% for slug, label, description, items in tool_groups %}
+      <div class="category-block" id="{{ slug }}">
+        <h2>{{ label }}</h2>
+        <p class="category-block__desc">{{ description }}</p>
+        <div class="tool-grid">
+          {% for tool in items|slice:":6" %}
+            <a class="tool-tile" href="{% url tool.url_name %}">
+              <div class="tool-tile__top">
+                <span class="tool-tile__badge">{% tool_icon tool.slug tool.category %}</span>
+              </div>
+              <p class="tool-tile__name">{{ tool.label }}</p>
+              <p class="tool-tile__desc">{{ tool.description }}</p>
+              <span class="tool-tile__cta">Open tool</span>
+            </a>
+          {% endfor %}
+          {% if items|length > 6 %}
+            <a class="tool-tile" href="{% url 'core:tools_index' %}#{{ slug }}">
+              <div class="tool-tile__top"><span class="tool-tile__badge">+{{ items|length|add:"-6" }}</span></div>
+              <p class="tool-tile__name">More {{ label|lower }}</p>
+              <p class="tool-tile__desc">See every tool in this category.</p>
+              <span class="tool-tile__cta">Browse</span>
+            </a>
+          {% endif %}
         </div>
-        <p class="tool-tile__name">{{ tool.label }}</p>
-        <p class="tool-tile__desc">{{ tool.description }}</p>
-        <span class="tool-tile__cta">Open tool</span>
-      </a>
+      </div>
     {% endfor %}
   </div>
 </section>
 
-<section class="container py-4" aria-labelledby="twin-heading">
-  <div class="tf-twin" data-tf-parallax="0.04">
-    <div class="tf-twin__head">
-      <p class="eyebrow">The twin-flame promise</p>
-      <h2 id="twin-heading">Two energies, one seamless workspace</h2>
-      <p>Divine feminine: warmth, care, and a tool for every need. Divine masculine: structure, speed, and privacy by design. Together they are the twin flame behind every conversion.</p>
-    </div>
-    <div class="tf-twin__grid">
-      <article class="tf-twin__card tf-twin__card--fem">
-        <div class="tf-twin__emblem" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2.5 5.5 6 5.5c2 0 3.5 1.1 4.5 2.7"/><path d="M12 21s7-4.35 9.5-8.5C23.5 9 21.5 5.5 18 5.5c-2 0-3.5 1.1-4.5 2.7"/><path d="M12 8.2V3"/><path d="M9.5 5.5 12 3l2.5 2.5"/></svg>
+<section class="ax-section" aria-labelledby="pricing-teaser">
+  <div class="container">
+    <div class="modern-card" style="padding: clamp(1.5rem, 4vw, 2.75rem);">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-6">
+          <p class="ax-section__eyebrow">Honest pricing</p>
+          <h2 id="pricing-teaser" class="ax-section__title" style="font-size: clamp(1.6rem, 3vw, 2.2rem);">
+            Nothing is secretly free — and that is the point.
+          </h2>
+          <p class="text-secondary mb-3">
+            Every conversion is funded one of two ways. Watch one short sponsored
+            ad for the whole tool run, or subscribe for a daily allowance:
+            {% for plan in plans %}{% if plan.price_cents %}<strong>{{ plan.price_display }}/{{ plan.period_label }} for {{ plan.daily_file_limit }} uses/day</strong>{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}.
+            Yearly billing is available on monthly plans — one payment covers 12 months.
+            One conversion counts once, however many files it contains.
+          </p>
+          <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-primary" href="{% url 'monetization:pricing' %}">See plans{% if cheapest %} from {{ cheapest.price_display }}{% endif %}</a>
+            <a class="btn btn-ghost" href="{% url 'tools:merge_pdf' %}">Try with an ad</a>
+          </div>
         </div>
-        <h3>Divine Feminine</h3>
-        <p>Warmth in every interaction. Gentle, intuitive tools that meet you where you are and make document work feel effortless.</p>
-        <ul>
-          <li>Heart-shaped icons and buttons across the app</li>
-          <li>Soft twin-flame gradients and glow</li>
-          <li>Tools for every file: PDF, images, e-books, data</li>
-        </ul>
-        <span class="tf-twin__flame" aria-hidden="true"></span>
-      </article>
-      <article class="tf-twin__card">
-        <div class="tf-twin__emblem" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
-        </div>
-        <h3>Divine Masculine</h3>
-        <p>Structure you can trust. Fast, private processing with hardened validation and automatic cleanup — strength behind the beauty.</p>
-        <ul>
-          <li>Files deleted automatically, never trained on</li>
-          <li>Validated uploads and isolated processing</li>
-          <li>Works on desktop, tablet and phone</li>
-        </ul>
-        <span class="tf-twin__flame" aria-hidden="true"></span>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="container py-5" aria-labelledby="categories-heading">
-  <div class="section-head">
-    <div>
-      <p class="eyebrow">Every file, one flame</p>
-      <h2 id="categories-heading">Everything you need for documents</h2>
-      <p>Grouped so you can find the right converter in seconds.</p>
-    </div>
-  </div>
-  {% for slug, label, description, items in tool_groups %}
-    <div class="category-block" id="{{ slug }}">
-      <h2>{{ label }}</h2>
-      <p class="category-block__desc">{{ description }}</p>
-      <div class="tool-grid">
-        {% for tool in items|slice:":6" %}
-          <a class="tool-tile" href="{% url tool.url_name %}">
-            <div class="tool-tile__top">
-              <span class="tool-tile__badge tool-tile__badge--{{ tool.category }}">{{ tool.badge }}</span>
+        <div class="col-lg-6">
+          <div class="row g-3">
+            {% for plan in plans %}{% if plan.price_cents %}
+            <div class="col-6">
+              <div class="account-stat__item" style="text-align:left;padding:1rem;">
+                <span class="account-stat__value">{{ plan.price_display }}</span>
+                <span class="account-stat__label">{{ plan.daily_file_limit }} uses / day · {{ plan.period_label }}{% if plan.has_annual %} · yearly {{ plan.annual_price_display }}{% endif %}</span>
+              </div>
             </div>
-            <p class="tool-tile__name">{{ tool.label }}</p>
-            <p class="tool-tile__desc">{{ tool.description }}</p>
-            <span class="tool-tile__cta">Open tool</span>
-          </a>
-        {% endfor %}
-        {% if items|length > 6 %}
-          <a class="tool-tile" href="{% url 'core:tools_index' %}#{{ slug }}">
-            <div class="tool-tile__top"><span class="tool-tile__badge tool-tile__badge--utilities">+{{ items|length|add:"-6" }}</span></div>
-            <p class="tool-tile__name">More {{ label|lower }}</p>
-            <p class="tool-tile__desc">See every tool in this category.</p>
-            <span class="tool-tile__cta">Browse</span>
-          </a>
-        {% endif %}
-      </div>
-    </div>
-  {% endfor %}
-</section>
-
-<section class="container pb-5" aria-labelledby="pricing-teaser">
-  <div class="modern-card" style="padding: clamp(1.5rem, 4vw, 2.75rem);">
-    <div class="row g-4 align-items-center">
-      <div class="col-lg-6">
-        <p class="eyebrow">Honest monetisation</p>
-        <h2 id="pricing-teaser" style="font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800;">
-          Nothing is secretly free — and that is the point.
-        </h2>
-        <p class="text-secondary mb-3">
-          Every conversion is funded one of two ways. Watch one short sponsored
-          ad for the whole tool run, or subscribe for a daily allowance:
-          <strong>$0.25/month for 25 uses/day</strong>,
-          <strong>$0.50 for 60</strong>, <strong>$0.75 for 90</strong>, or
-          <strong>$1 for 100/day for 3 months</strong>.
-          One conversion counts once, however many files it contains.
-        </p>
-        <div class="d-flex gap-2 flex-wrap">
-          <a class="btn btn-primary" href="{% url 'monetization:pricing' %}">See plans from $0.25</a>
-          <a class="btn btn-ghost" href="{% url 'tools:merge_pdf' %}">Try with an ad</a>
-        </div>
-      </div>
-      <div class="col-lg-6">
-        <div class="row g-3">
-          <div class="col-6">
-            <div class="account-stat__item" style="text-align:left;padding:1rem;">
-              <span class="account-stat__value">$0.25</span>
-              <span class="account-stat__label">25 uses / day · 1 months</span>
-            </div>
-          </div>
-          <div class="col-6">
-            <div class="account-stat__item" style="text-align:left;padding:1rem;">
-              <span class="account-stat__value">$0.50</span>
-              <span class="account-stat__label">50 uses / day · 1 months</span>
-            </div>
-          </div>
-          <div class="col-6">
-            <div class="account-stat__item" style="text-align:left;padding:1rem;">
-              <span class="account-stat__value">$0.75</span>
-              <span class="account-stat__label">75 uses / day · 1 months</span>
-            </div>
-          </div>
-          <div class="col-6">
-            <div class="account-stat__item" style="text-align:left;padding:1rem;">
-              <span class="account-stat__value">$1</span>
-              <span class="account-stat__label">100 uses / day · 3 months</span>
-            </div>
-          </div>
-          <div class="col-6">
-            <div class="account-stat__item" style="text-align:left;padding:1rem;">
-              <span class="account-stat__value">1 ad</span>
-              <span class="account-stat__label">1 conversion, no plan</span>
-            </div>
+            {% endif %}{% endfor %}
+            <div class="col-6"><div class="account-stat__item" style="text-align:left;padding:1rem;"><span class="account-stat__value">1 ad</span><span class="account-stat__label">1 conversion, no plan</span></div></div>
           </div>
         </div>
       </div>
@@ -201,30 +186,32 @@
   </div>
 </section>
 
-<section class="container pb-5" aria-labelledby="trust-heading">
-  <div class="section-head">
-    <div>
-      <p class="eyebrow">Built for trust</p>
-      <h2 id="trust-heading">Security and privacy are features, not fine print</h2>
-      <p>Two flames, one promise: your files are safe here.</p>
+<section class="ax-section" aria-labelledby="trust-heading">
+  <div class="container">
+    <div class="ax-section__head">
+      <div>
+        <p class="ax-section__eyebrow">Built for trust</p>
+        <h2 class="ax-section__title" id="trust-heading">Security and privacy are features, not fine print</h2>
+        <p class="ax-section__sub">Your files are handled carefully from upload to download.</p>
+      </div>
     </div>
-  </div>
-  <div class="pricing-note">
-    <div class="pricing-note__card">
-      <h3>Your files are temporary</h3>
-      <p>Uploads live in an isolated temporary directory and are deleted automatically. We never use them to train models.</p>
-    </div>
-    <div class="pricing-note__card">
-      <h3>Hardened processing</h3>
-      <p>Every upload is validated by file signature, converted with isolated tools and served with safe headers.</p>
-    </div>
-    <div class="pricing-note__card">
-      <h3>No lock-in</h3>
-      <p>Cancel a plan any time. Keep using the free path with one ad per conversion whenever you need it.</p>
-    </div>
-    <div class="pricing-note__card">
-      <h3>Works everywhere</h3>
-      <p>Desktop, tablet and phone. Installable as an app and usable offline for previously visited pages.</p>
+    <div class="pricing-note">
+      <div class="pricing-note__card">
+        <h3>Your files are temporary</h3>
+        <p>Uploads live in an isolated temporary directory and are deleted automatically. We never use them to train models.</p>
+      </div>
+      <div class="pricing-note__card">
+        <h3>Hardened processing</h3>
+        <p>Every upload is validated by file signature, converted with isolated tools and served with safe headers.</p>
+      </div>
+      <div class="pricing-note__card">
+        <h3>No lock-in</h3>
+        <p>Cancel a plan any time. Keep using the free path with one ad per conversion whenever you need it.</p>
+      </div>
+      <div class="pricing-note__card">
+        <h3>Works everywhere</h3>
+        <p>Desktop, tablet and phone. Installable as an app and usable offline for previously visited pages.</p>
+      </div>
     </div>
   </div>
 </section>

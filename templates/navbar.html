@@ -60,6 +60,14 @@
           </li>
         </ul>
 
+        <div class="nav-search" role="search">
+          <label class="visually-hidden" for="navToolSearch">Search tools</label>
+          <svg class="nav-search__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input class="nav-search__input" id="navToolSearch" type="search" name="q" placeholder="Search tools…"
+                 autocomplete="off" aria-controls="navSearchResults" aria-expanded="false" data-search-url="{% url 'core:tool_search' %}">
+          <div class="nav-search__results" id="navSearchResults" role="listbox" hidden></div>
+        </div>
+
         <div class="nav-utility">
           {% if entitlement %}
             <a class="quota-chip" href="{% url 'monetization:pricing' %}"
@@ -93,25 +101,22 @@
           <div class="nav-item dropdown">
             <a class="nav-link dropdown-toggle icon-link" href="#" id="languageMenu" role="button"
                data-bs-toggle="dropdown" aria-expanded="false">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                   stroke-width="2" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"></path>
-              </svg>
               <span class="visually-hidden">{% trans "Language" %}</span>
+              <img class="lang-flag" src="{{ CURRENT_FLAG }}" alt="" width="20" height="15"
+                   loading="lazy" decoding="async" aria-hidden="true">
               <span class="lang-code">{{ CURRENT_LANGUAGE|upper }}</span>
             </a>
             <ul class="dropdown-menu dropdown-menu-end lang-menu" aria-labelledby="languageMenu">
-              {% get_available_languages as AVAILABLE_LANGUAGES %}
-              {% get_language_info_list for AVAILABLE_LANGUAGES as languages %}
-              {% for language in languages %}
+              {% for language in LANG_OPTIONS %}
                 <li>
                   <form method="post" action="{% url 'set_language' %}">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ request.get_full_path }}">
                     <input type="hidden" name="language" value="{{ language.code }}">
-                    <button type="submit" class="dropdown-item {% if language.code == CURRENT_LANGUAGE %}active{% endif %}">
-                      {{ language.name_local }}
+                    <button type="submit" class="dropdown-item lang-item {% if language.active %}active{% endif %}">
+                      <img class="lang-flag" src="{{ language.flag }}" alt="" width="20" height="15"
+                           loading="lazy" decoding="async" aria-hidden="true">
+                      <span class="lang-item__name">{{ language.name }}</span>
                     </button>
                   </form>
                 </li>

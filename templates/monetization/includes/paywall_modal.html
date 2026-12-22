@@ -28,8 +28,8 @@
 
       <section class="paywall-option paywall-option--plan">
         <div class="paywall-option__badge">Option 2</div>
-        <h3>Subscribe from $0.25/month</h3>
-        <p>30 uses/day for $0.25 · 60 for $0.50 · 90 for $0.75 · 100/day for $1 for 3 months.</p>
+        <h3>Subscribe{% if cheapest %} from {{ cheapest.price_display }}/{{ cheapest.period_label }}{% endif %}</h3>
+        <p>{% for plan in plans %}{% if plan.price_cents %}{{ plan.daily_file_limit }} uses/day for {{ plan.price_display }}{% if not forloop.last %} · {% endif %}{% endif %}{% endfor %}. Yearly billing available.</p>
         <a class="btn btn-ghost btn-block" href="{% url 'monetization:pricing' %}?next={{ request.get_full_path|urlencode }}">
           Compare plans
         </a>
@@ -44,8 +44,8 @@
       <div class="paywall-ad-stage__frame" id="paywallAdFrame" aria-live="polite">
         <div class="house-ad">
           <p class="house-ad__eyebrow">Sponsored</p>
-          <h4>Skip the ads — from $0.25/month</h4>
-          <p>30 tool uses every day, every tool, priority processing.</p>
+          <h4>Skip the ads{% if cheapest %} — from {{ cheapest.price_display }}/{{ cheapest.period_label }}{% endif %}</h4>
+          <p>{% if cheapest %}{{ cheapest.daily_file_limit }} tool uses every day, {% endif %}every tool, priority processing.</p>
           <a class="btn btn-primary btn-sm" href="{% url 'monetization:pricing' %}">See plans</a>
         </div>
       </div>

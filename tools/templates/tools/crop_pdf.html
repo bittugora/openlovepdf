@@ -2,6 +2,7 @@
 {% load i18n %}
 {% load static %}
 {% load blog_tags %}
+{% load tool_icons %}
 
 {% block title %}Crop PDF — Trim PDF Margins & Custom Crop Area{% endblock %}
 
@@ -37,16 +38,6 @@
     }
 
     /* Upload Zone */
-    .ilove-upload-zone {
-        border: 2px dashed #cbd5e1;
-        border-radius: 16px;
-        padding: 3.5rem 2rem;
-        text-align: center;
-        background: #ffffff;
-        cursor: pointer;
-        transition: all 0.25s ease;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
-    }
     .ilove-upload-zone:hover, .ilove-upload-zone.dragover {
         border-color: var(--ilove-primary);
         background: #fff8f8;
@@ -283,24 +274,19 @@
 {% block content %}
 <div class="container py-5 mt-5">
     <!-- Hero Header -->
-    <div class="crop-hero">
-        <h1 class="display-5 fw-bold text-gradient">Crop PDF</h1>
-        <p class="lead">Trim margins, select specific areas, or customize crop dimensions across your PDF pages.</p>
-    </div>
-    <div class="modern-card">
+    {% tool_hero "crop_pdf" %}
+    <div class="ax-tool__card modern-card">
         <!-- Alert / Flash Messages -->
         <div id="alertBox" class="alert alert-danger d-none" role="alert"></div>
 
         <!-- 1. UPLOAD VIEW -->
         <div id="uploadView" class="row justify-content-center">
             <div class="col-lg-8">
-                <div class="ilove-upload-zone" id="dropZone">
+                <label class="ax-tool__drop" for="pdfFileInput" id="dropZone">
                     <input type="file" id="pdfFileInput" accept=".pdf" class="d-none">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="68" height="68" fill="none" stroke="var(--ilove-primary)" stroke-width="1.8" viewBox="0 0 24 24" class="mb-3">
-                        <path d="M6 2v14a2 2 0 0 0 2 2h14"></path>
-                        <path d="M18 22V8a2 2 0 0 0-2-2H2"></path>
-                        <circle cx="9" cy="9" r="1"></circle>
-                    </svg>
+                    <span class="ax-tool__drop-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                        </span>
                     <h3 class="fw-bold mb-2">Select PDF file</h3>
                     <p class="text-secondary mb-3">or drop PDF here</p>
                     <button type="button" class="ilove-upload-btn" onclick="document.getElementById('pdfFileInput').click();">
@@ -311,7 +297,7 @@
                         </svg>
                         Select PDF file
                     </button>
-                </div>
+                </label>
             </div>
         </div>
 

@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% load static %}
+{% load tool_icons %}
+
+{% block title %}{{ tool.label }} — Free Online Tool · OpenLovePDF{% endblock %}
+
+{% block content %}
+<section class="ax-tool">
+  <div class="container">
+    <header class="ax-tool__head">
+      <div class="ax-tool__icon" aria-hidden="true">{% tool_icon tool.slug tool.category %}</div>
+      <p class="ax-section__eyebrow" style="justify-content:center">{{ tool.badge }} · runs in your browser</p>
+      <h1>{{ tool.label }}</h1>
+      <p>{{ tool.description }}</p>
+    </header>
+
+    <div class="ax-tool__card modern-card">
+      <form id="clientForm" action="{% url tool.url_name %}" method="post" onsubmit="return false;">
+        {% csrf_token %}
+
+        {% if tool.text_input %}
+          <div class="ax-tool__opt" style="margin-bottom:1rem">
+            <label for="clientText">Your text</label>
+            <textarea class="form-control" id="clientText" name="text" rows="6" placeholder="Type or paste your text here..."></textarea>
+          </div>
+        {% else %}
+          <label class="ax-tool__drop" id="dropZone" for="clientInput">
+            <span class="ax-tool__drop-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            </span>
+            <strong>{% if tool.multiple %}Drop your files here, or click to browse{% else %}Drop your file here, or click to browse{% endif %}</strong>
+            <span>{% if tool.multiple %}Pick as many files as you like.{% else %}Accepted: {{ tool.accepts }}{% endif %}</span>
+            <input type="file" id="clientInput" name="files" accept="{{ tool.accepts }}" {% if tool.multiple %}multiple{% endif %}>
+          </label>
+
+          <div class="ax-tool__file" id="fileSummary">
+            <i aria-hidden="true"></i><span id="fileSummaryText"></span>
+          </div>
+        {% endif %}
+
+        {% if tool.options %}
+          <div class="ax-tool__opts">
+            {% for opt in tool.options %}
+              <div class="ax-tool__opt">
+                <label for="opt_{{ opt.name }}">{{ opt.label }}</label>
+                {% if opt.kind == "select" %}
+                  <select class="form-select" id="opt_{{ opt.name }}" name="{{ opt.name }}">
+                    {% for value, label in opt.choices %}
+                      <option value="{{ value }}" {% if value == opt.default %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                {% else %}
+                  <input class="form-control" type="{{ opt.kind }}" id="opt_{{ opt.name }}" name="{{ opt.name }}"
+                         value="{{ opt.default }}"
+                         {% if opt.min is not None %}min="{{ opt.min }}"{% endif %}
+                         {% if opt.max is not None %}max="{{ opt.max }}"{% endif %}
+                         {% if opt.placeholder %}placeholder="{{ opt.placeholder }}"{% endif %}>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="ax-tool__error" id="clientError" role="alert" hidden></div>
+
+        <div class="ax-tool__submit">
+          <button type="submit" class="btn btn-primary btn-lg" id="clientRun">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:.45rem"><path d="M12 21.35S3.2 16.1 1.6 10.9C.5 7.1 3 3.6 6.7 3.6c2.1 0 4 1.1 5.3 3 1.3-1.9 3.2-3 5.3-3 3.7 0 6.2 3.5 5.1 7.3C20.8 16.1 12 21.35 12 21.35z"/></svg>
+            {{ tool.label }}
+          </button>
+        </div>
+        <p class="ax-tool__note">Runs 100% in your browser. Your file never leaves this device — nothing is uploaded or stored.</p>
+      </form>
+
+      <div class="ax-tool__result" id="clientResult" hidden>
+        <div class="ax-tool__result-row">
+          <span class="ax-tool__result-icon" aria-hidden="true">✓</span>
+          <div>
+            <strong id="clientResultName">Ready</strong>
+            <span id="clientResultMeta"></span>
+          </div>
+          <a class="btn btn-primary btn-sm" id="clientDownload" download>Download</a>
+        </div>
+      </div>
+    </div>
+
+    {% if related %}
+      <div class="ax-tool__related">
+        <h2>More tools like this</h2>
+        <div class="tool-grid">
+          {% for item in related %}
+            <a class="tool-tile" href="{% url item.url_name %}">
+              <div class="tool-tile__top">
+                <span class="tool-tile__badge">{% tool_icon item.slug item.category %}</span>
+              </div>
+              <p class="tool-tile__name">{{ item.label }}</p>
+              <p class="tool-tile__desc">{{ item.description }}</p>
+              <span class="tool-tile__cta">Open tool</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<script src="{% static 'js/vendor/pdf-lib.min.js' %}" defer></script>
+<script src="{% static 'js/vendor/jszip.min.js' %}" defer></script>
+<script src="{% static 'js/vendor/js-yaml.min.js' %}" defer></script>
+<script src="{% static 'js/vendor/qrcode-generator.js' %}" defer></script>
+<script src="{% static 'js/vendor/pdfjs/pdf.min.js' %}" defer></script>
+<script src="{% static 'js/olp-client.js' %}" defer></script>
+<script>
+(function () {
+  var CLIENT_KEY = "{{ client_key|escapejs }}";
+  var input = document.getElementById('clientInput');
+  var zone = document.getElementById('dropZone');
+  var summary = document.getElementById('fileSummary');
+  var summaryText = document.getElementById('fileSummaryText');
+  var errorBox = document.getElementById('clientError');
+  var runBtn = document.getElementById('clientRun');
+  var resultBox = document.getElementById('clientResult');
+  var resultName = document.getElementById('clientResultName');
+  var resultMeta = document.getElementById('clientResultMeta');
+  var download = document.getElementById('clientDownload');
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.hidden = false;
+  }
+  function clearError() { errorBox.hidden = true; errorBox.textContent = ''; }
+
+  function renderFiles() {
+    if (!input || !summary) return;
+    var files = input.files;
+    if (!files || !files.length) { summary.classList.remove('is-on'); return; }
+    var names = [];
+    for (var i = 0; i < Math.min(files.length, 3); i++) names.push(files[i].name);
+    var label = names.join(', ');
+    if (files.length > 3) label += ' +' + (files.length - 3) + ' more';
+    summaryText.textContent = files.length === 1 ? files[0].name : files.length + ' files: ' + label;
+    summary.classList.add('is-on');
+  }
+
+  if (input) {
+    input.addEventListener('change', renderFiles);
+    ['dragenter', 'dragover'].forEach(function (evt) {
+      zone.addEventListener(evt, function (e) { e.preventDefault(); zone.classList.add('is-drag'); });
+    });
+    ['dragleave', 'drop'].forEach(function (evt) {
+      zone.addEventListener(evt, function (e) { e.preventDefault(); zone.classList.remove('is-drag'); });
+    });
+    zone.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        input.files = e.dataTransfer.files;
+        renderFiles();
+      }
+    });
+  }
+
+  function collectOpts() {
+    var opts = {};
+    document.querySelectorAll('#clientForm [name]').forEach(function (el) {
+      if (el.name === 'csrfmiddlewaretoken') return;
+      if (el.type === 'file') return;
+      opts[el.name] = el.value;
+    });
+    return opts;
+  }
+
+  function waitForLibs() {
+    return new Promise(function (resolve, reject) {
+      var tries = 0;
+      (function check() {
+        if (window.OLPClient && window.OLPClient.run) return resolve();
+        if (++tries > 100) return reject(new Error('The browser engine did not load. Refresh and try again.'));
+        setTimeout(check, 50);
+      })();
+    });
+  }
+
+  runBtn.addEventListener('click', async function () {
+    clearError();
+    resultBox.hidden = true;
+    try {
+      await waitForLibs();
+      var files = input ? Array.prototype.slice.call(input.files || []) : [];
+      if (!input && document.getElementById('clientText')) {
+        // text-input tools read the textarea through opts.text
+      } else if (!files.length) {
+        showError('Choose a file first.');
+        return;
+      }
+      var opts = collectOpts();
+      var textEl = document.getElementById('clientText');
+      if (textEl) opts.text = textEl.value;
+      runBtn.disabled = true;
+      runBtn.classList.add('is-busy');
+      var result = await window.OLPClient.run(CLIENT_KEY, files, opts);
+      var url = URL.createObjectURL(result.blob);
+      download.href = url;
+      download.download = result.filename || 'result';
+      resultName.textContent = result.filename || 'Ready';
+      resultMeta.textContent = Math.max(1, Math.round(result.blob.size / 1024)) + ' kB · processed on this device';
+      resultBox.hidden = false;
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } catch (err) {
+      showError((err && (err.userMessage || err.message)) || 'Something went wrong.');
+    } finally {
+      runBtn.disabled = false;
+      runBtn.classList.remove('is-busy');
+    }
+  });
+
+  window.addEventListener('pagehide', function () {
+    if (window.OLPClient && window.OLPClient.revokeAll) window.OLPClient.revokeAll();
+  });
+})();
+</script>
+{% endblock %}

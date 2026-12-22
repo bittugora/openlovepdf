@@ -25,6 +25,7 @@ PLANS = [
         "name": "Free",
         "tagline": "Ad-supported access · one ad unlocks one tool use",
         "price_cents": 0,
+        "annual_price_cents": 0,
         "daily_file_limit": 0,
         "billing_months": 1,
         "is_featured": False,
@@ -41,6 +42,7 @@ PLANS = [
         "name": "Starter",
         "tagline": "30 tool uses per day · $0.25/month",
         "price_cents": 25,
+        "annual_price_cents": 250,
         "daily_file_limit": 30,
         "billing_months": 1,
         "is_featured": False,
@@ -57,6 +59,7 @@ PLANS = [
         "name": "Plus",
         "tagline": "60 tool uses per day · $0.50/month",
         "price_cents": 50,
+        "annual_price_cents": 500,
         "daily_file_limit": 60,
         "billing_months": 1,
         "is_featured": True,
@@ -73,6 +76,7 @@ PLANS = [
         "name": "Pro",
         "tagline": "90 tool uses per day · $0.75/month",
         "price_cents": 75,
+        "annual_price_cents": 750,
         "daily_file_limit": 90,
         "billing_months": 1,
         "is_featured": False,
@@ -89,6 +93,7 @@ PLANS = [
         "name": "3-Month Pass",
         "tagline": "100 tool uses per day · $1 for 3 months",
         "price_cents": 100,
+        "annual_price_cents": 0,
         "daily_file_limit": 100,
         "billing_months": 3,
         "is_featured": False,
@@ -121,7 +126,6 @@ class Command(BaseCommand):
             defaults = dict(entry)
             code = defaults.pop("code")
             defaults["is_active"] = True
-            defaults["annual_price_cents"] = 0
             _, was_created = Plan.objects.update_or_create(code=code, defaults=defaults)
             created += int(was_created)
             updated += int(not was_created)

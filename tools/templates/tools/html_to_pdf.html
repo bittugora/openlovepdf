@@ -1,19 +1,17 @@
 {% extends 'base.html' %}
 {% load i18n %}
 {% load blog_tags %}
+{% load tool_icons %}
 
 {% block title %}{% trans 'HTML' %} {% trans 'To' %} {% trans 'PDF' %}{% endblock %}
 
 {% block content %}
 <div class="container py-5 mt-5">
-  <div class="text-center mb-5">
-    <h1 class="display-5 fw-bold text-gradient">{% trans 'HTML' %} {% trans 'To' %} {% trans 'PDF' %}</h1>
-    <p class="lead text-secondary mb-0">{% trans 'h2p_subtitle' %}</p>
-  </div>
+  {% tool_hero "html_to_pdf" %}
 
   <div class="row justify-content-center">
     <div class="col-lg-8 col-xl-7">
-      <div class="modern-card shadow-sm">
+      <div class="ax-tool__card modern-card shadow-sm">
         <form method="post" enctype="multipart/form-data" novalidate data-pdf-form>
           {% csrf_token %}
 
@@ -37,7 +35,7 @@
 
           <fieldset class="mb-4">
             <legend class="fs-5 fw-bold mb-2">{% trans 'Upload an HTML file' %}</legend>
-            <label class="upload-box d-block text-center p-4 rounded border border-2"
+            <label class="upload-box d-block text-center p-4 rounded border border-2 ax-tool__drop"
               for="{{ form.html_file.id_for_label }}" data-drop-zone tabindex="0">
               <span class="d-block fs-2 mb-2" aria-hidden="true">&#128196;</span>
               <span class="d-block fw-semibold">{% trans 'Drop your HTML file here or click to browse' %}</span>

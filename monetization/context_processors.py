@@ -12,8 +12,15 @@ def monetization(request):
         entitlement = services.entitlement_for(request)
     except Exception:  # pragma: no cover - templates must never break
         entitlement = None
+    try:
+        plan_list = list(services.plans())
+    except Exception:  # pragma: no cover
+        plan_list = []
+    cheapest = next((p for p in plan_list if p.price_cents), None)
     return {
         "entitlement": entitlement,
+        "plans": plan_list,
+        "cheapest": cheapest,
         "is_subscriber": bool(entitlement and entitlement.plan_code),
         "ad_provider": getattr(settings, "AD_PROVIDER", "house"),
         "ad_client": getattr(settings, "ADSENSE_CLIENT", ""),

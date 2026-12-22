@@ -396,6 +396,9 @@ class EntitlementApiTests(TestCase):
         self.assertTrue(payload["entitlement"]["requires_ad"])
 
     def test_signup_and_login(self):
+        """Signup is a two-step flow: email + password, then the 8-digit OTP."""
+        from .models import SignupOTP
+
         response = self.client.post(
             "/signup/",
             {
@@ -404,13 +407,45 @@ class EntitlementApiTests(TestCase):
                 "password2": "A-very-long-password-42",
             },
         )
-        self.assertEqual(response.status_code, 302)
+        # Step 1 renders the OTP form; the account does not exist yet.
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Check your email")
+        self.assertFalse(get_user_model().objects.filter(username="new@example.com").exists())
+        otp = SignupOTP.objects.filter(email="new@example.com", is_used=False).first()
+        self.assertIsNotNone(otp)
+
+        # The code is stored hashed, so recover it by brute-forcing the 8 digits
+        # is not needed: generate a fresh one through the service and verify.
+        from . import services
+
+        code = services.generate_signup_otp("new@example.com")
+        verify = self.client.post(
+            "/signup/",
+            {"step": "verify", "code": code, "next": "/account/"},
+        )
+        self.assertEqual(verify.status_code, 302)
         user = get_user_model().objects.get(username="new@example.com")
         self.assertTrue(
             Subscription.objects.filter(
                 user=user, plan__code="free", status=Subscription.Status.ACTIVE
             ).exists()
         )
+
+    def test_signup_rejects_wrong_otp(self):
+        self.client.post(
+            "/signup/",
+            {
+                "email": "wrong@example.com",
+                "password1": "A-very-long-password-42",
+                "password2": "A-very-long-password-42",
+            },
+        )
+        response = self.client.post(
+            "/signup/",
+            {"step": "verify", "code": "00000000", "next": "/account/"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(get_user_model().objects.filter(username="wrong@example.com").exists())
 
     def test_free_plan_activation(self):
         user = get_user_model().objects.create_user(
@@ -455,3 +490,120 @@ class AdPostbackTests(TestCase):
             "/ad/postback/", {"token": token, "secret": "postback-secret", "txid": "abc"}
         )
         self.assertEqual(replay.status_code, 409)
+
+
+# ===========================================================================
+# Yearly billing, feedback, OTP signup and search
+# ===========================================================================
+class YearlyBillingTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_plans", verbosity=0)
+
+    def test_monthly_plans_have_a_yearly_option(self):
+        for code in ("starter-30", "plus-60", "pro-90"):
+            plan = Plan.objects.get(code=code)
+            self.assertTrue(plan.has_annual, code)
+            self.assertGreater(plan.annual_price_cents, 0)
+            self.assertEqual(plan.annual_saving_percent, 17)
+        self.assertFalse(Plan.objects.get(code="pass-100").has_annual)
+        self.assertFalse(Plan.objects.get(code="free").has_annual)
+
+    def test_pricing_page_shows_yearly_option(self):
+        response = self.client.get("/pricing/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "or yearly")
+        self.assertContains(response, "Pay yearly")
+        self.assertContains(response, "$2.50")
+
+    def test_yearly_checkout_records_yearly_payment(self):
+        user = get_user_model().objects.create_user(
+            username="yearly@example.com", password="StrongPass123!"
+        )
+        self.client.force_login(user)
+        plan = Plan.objects.get(code="plus-60")
+        self.client.get(f"/pricing/checkout/{plan.code}/?billing=yearly")
+        payment = Payment.objects.filter(user=user).latest("created_at")
+        self.assertEqual(payment.amount_cents, plan.annual_price_cents)
+        self.assertEqual(payment.billing_period, "yearly")
+
+
+class FeedbackTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="fb@example.com", password="StrongPass123!"
+        )
+
+    def test_anonymous_feedback_redirects_to_login(self):
+        response = self.client.post("/feedback/merge_pdf/", {"kind": "bug", "message": "Broken"})
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/login/", response["Location"])
+
+    def test_registered_user_can_send_feedback(self):
+        from .models import ToolFeedback
+
+        self.client.force_login(self.user)
+        response = self.client.post(
+            "/feedback/merge_pdf/",
+            {"kind": "bug", "message": "The merge button did nothing.", "is_ajax": "1"},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["ok"])
+        self.assertEqual(ToolFeedback.objects.filter(user=self.user, tool_slug="merge_pdf").count(), 1)
+
+    def test_max_three_active_reports_per_tool(self):
+        from .models import ToolFeedback
+
+        self.client.force_login(self.user)
+        for i in range(3):
+            r = self.client.post(
+                "/feedback/merge_pdf/",
+                {"kind": "bug", "message": f"Report {i}", "is_ajax": "1"},
+                HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+            )
+            self.assertEqual(r.status_code, 200)
+        fourth = self.client.post(
+            "/feedback/merge_pdf/",
+            {"kind": "bug", "message": "Fourth report", "is_ajax": "1"},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(fourth.status_code, 429)
+        self.assertEqual(ToolFeedback.objects.filter(user=self.user, tool_slug="merge_pdf").count(), 3)
+
+    def test_resolved_report_frees_a_slot(self):
+        from .models import ToolFeedback
+
+        self.client.force_login(self.user)
+        for i in range(3):
+            self.client.post(
+                "/feedback/merge_pdf/",
+                {"kind": "bug", "message": f"Report {i}", "is_ajax": "1"},
+                HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+            )
+        ToolFeedback.objects.filter(user=self.user).first().delete()
+        r = self.client.post(
+            "/feedback/merge_pdf/",
+            {"kind": "idea", "message": "New idea", "is_ajax": "1"},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(r.status_code, 200)
+
+
+class SearchTests(TestCase):
+    def test_search_returns_matching_tools(self):
+        response = self.client.get("/search/?q=heic")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data["ok"])
+        labels = [r["label"] for r in data["results"]]
+        self.assertTrue(any("HEIC" in label for label in labels))
+
+    def test_search_empty_query_returns_nothing(self):
+        data = self.client.get("/search/?q=").json()
+        self.assertEqual(data["results"], [])
+
+    def test_search_ranks_label_matches_first(self):
+        data = self.client.get("/search/?q=merge pdf").json()
+        self.assertTrue(data["results"])
+        self.assertEqual(data["results"][0]["label"], "Merge PDF")

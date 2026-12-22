@@ -1,27 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="OpenLovePDF">
   <defs>
-    <linearGradient id="olp-twin" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FF4D7D"/>
-      <stop offset="42%" stop-color="#C026D3"/>
-      <stop offset="74%" stop-color="#6366F1"/>
-      <stop offset="100%" stop-color="#F6C453"/>
+    <linearGradient id="ax-mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E11D48"/>
+      <stop offset="52%" stop-color="#F43F5E"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
     </linearGradient>
-    <linearGradient id="olp-fem" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FF8FAB"/>
-      <stop offset="100%" stop-color="#FF4D7D"/>
-    </linearGradient>
-    <linearGradient id="olp-masc" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#60A5FA"/>
-      <stop offset="100%" stop-color="#4F46E5"/>
+    <linearGradient id="ax-mark-soft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFE4E6"/>
     </linearGradient>
   </defs>
   <!-- Heart silhouette -->
-  <path d="M32 58.5S6.2 43.2 2.2 27.6C-0.6 16.9 6.4 7.2 16.6 7.2c6.1 0 11.6 3.2 15.4 8.4 3.8-5.2 9.3-8.4 15.4-8.4 10.2 0 17.2 9.7 14.4 20.4C57.8 43.2 32 58.5 32 58.5z" fill="url(#olp-twin)"/>
-  <!-- Twin flame: feminine curl (rose) -->
-  <path d="M32 46.8c-9.6-6.4-13.6-11.8-13.6-16.6 0-3.6 2.8-6.4 6.3-6.4 2.9 0 5.5 1.7 7.3 4.4 1.8-2.7 4.4-4.4 7.3-4.4 3.5 0 6.3 2.8 6.3 6.4 0 4.8-4 10.2-13.6 16.6z" fill="#ffffff" opacity="0.96"/>
-  <!-- Twin flame: masculine curl (sapphire) -->
-  <path d="M32 42.2c-6.6-4.6-9.4-8.2-9.4-11.6 0-2.6 2-4.6 4.5-4.6 2.1 0 3.9 1.2 4.9 3.1 1-1.9 2.8-3.1 4.9-3.1 2.5 0 4.5 2 4.5 4.6 0 3.4-2.8 7-9.4 11.6z" fill="url(#olp-masc)" opacity="0.9"/>
-  <!-- Spark -->
-  <circle cx="32" cy="24.4" r="2.6" fill="url(#olp-fem)"/>
-  <path d="M32 9.5l1.5 3.4 3.4 1.5-3.4 1.5L32 19.3l-1.5-3.4-3.4-1.5 3.4-1.5z" fill="#F6C453"/>
+  <path d="M32 58.6S6.4 43.4 2.4 27.8C-.4 17.1 6.6 7.4 16.8 7.4c6.1 0 11.6 3.2 15.2 8.4 3.6-5.2 9.1-8.4 15.2-8.4 10.2 0 17.2 9.7 14.4 20.4C57.6 43.4 32 58.6 32 58.6z" fill="url(#ax-mark)"/>
+  <!-- Page fold: the document inside the heart -->
+  <path d="M24.5 20.5h12.2l6.8 6.8v17.2a2.6 2.6 0 0 1-2.6 2.6H24.5a2.6 2.6 0 0 1-2.6-2.6V23.1a2.6 2.6 0 0 1 2.6-2.6z" fill="url(#ax-mark-soft)"/>
+  <path d="M36.7 20.5 43.5 27.3h-4.6a2.2 2.2 0 0 1-2.2-2.2z" fill="#FDA4AF"/>
+  <!-- Small heart on the page -->
+  <path d="M32 43.6c-5.2-3.4-7-6.2-7-8.5 0-1.8 1.4-3.2 3.2-3.2 1.2 0 2.3.6 2.9 1.7.6-1.1 1.7-1.7 2.9-1.7 1.8 0 3.2 1.4 3.2 3.2 0 2.3-1.9 5.1-6.2 8.5z" fill="url(#ax-mark)"/>
 </svg>

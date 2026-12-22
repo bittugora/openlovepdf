@@ -61,3 +61,8 @@ ghostscript/gs_10.03.1_amd64_snap.tgz
 old-scan_to_pdf.html
 old-scan_to_pdf_include.html
 old-scan_to_pdf.py
+
+
+# Vendored Calibre.app (macOS, ~1.4 GB) — local only.
+# On Ubuntu the host installs Calibre (see DEPLOYMENT.md / INSTALL_DEPENDENCIES.md).
+vendor/calibre/
