@@ -1,0 +1,21 @@
+[Unit]
+Description=OpenLovePDF Celery worker (OpenLiteSpeed layout)
+After=network.target redis-server.service
+Requires=redis-server.service
+
+[Service]
+Type=simple
+User=nobody
+Group=nogroup
+WorkingDirectory=/usr/local/lsws/openlovepdf.com/app
+Environment=DJANGO_SETTINGS_MODULE=openlovepdf.production
+Environment=HOME=/usr/local/lsws/openlovepdf.com/home
+Environment=PATH=/usr/local/lsws/openlovepdf.com/venv/bin:/opt/calibre:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/local/lsws/openlovepdf.com/venv/bin/celery -A celer worker --loglevel=INFO --concurrency=2
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

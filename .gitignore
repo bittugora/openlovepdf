@@ -3,6 +3,8 @@
 *.env
 logs/
 *.venv
+*.perch
+*.opencode
 
 # Agent files
 __agent__/
